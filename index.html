@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
         tailwind.config = {
@@ -28,8 +28,38 @@
             }
         }
     </script>
+
+    <!-- Semakan Pantas Sesi Sedia Ada Sebelum Memaparkan Borang -->
+    <script>
+        (function () {
+            try {
+                const raw = localStorage.getItem('jadual_student_session');
+                if (raw) {
+                    const session = JSON.parse(raw);
+                    const nama = session.nama || session.name;
+                    const noMatriks = session.noMatriks || session.matricNo || session.matriks;
+                    if (nama && noMatriks) {
+                        window.location.replace('jadual.html');
+                    }
+                }
+            } catch (e) {
+                localStorage.removeItem('jadual_student_session');
+            }
+        })();
+    </script>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-slate-800 font-sans antialiased flex flex-col justify-between selection:bg-blue-200 selection:text-blue-950 relative overflow-x-hidden">
+
+    <!-- Redirecting / Session Check Overlay -->
+    <div id="session-redirect-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md text-white px-4">
+        <div class="text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-blue-600/30 border border-blue-400/40 flex items-center justify-center mx-auto">
+                <i data-lucide="loader-2" class="w-6 h-6 text-blue-300 animate-spin"></i>
+            </div>
+            <p class="font-display font-bold text-base">Sesi Pelajar Ditemui</p>
+            <p class="text-xs text-blue-200">Mengalihkan anda ke halaman jadual...</p>
+        </div>
+    </div>
 
     <!-- Decorative Background Elements -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden">
@@ -45,7 +75,7 @@
     <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-blue-600/30 border border-blue-400/30 flex items-center justify-center text-blue-300 backdrop-blur-md">
-                <i class="ph-fill ph-graduation-cap text-xl"></i>
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
             </div>
             <div>
                 <span class="text-white font-display font-bold text-sm sm:text-base tracking-tight block leading-none">Portal Jadual</span>
@@ -54,7 +84,7 @@
         </div>
 
         <a href="admin.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white text-xs font-semibold backdrop-blur-md transition">
-            <i class="ph ph-shield-check text-base text-blue-300"></i>
+            <i data-lucide="shield-check" class="w-4 h-4 text-blue-300"></i>
             <span>Panel Pentadbir</span>
         </a>
     </header>
@@ -69,13 +99,13 @@
                 <!-- Card Top Accent Banner -->
                 <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 sm:px-8 pt-7 pb-6 text-white relative overflow-hidden">
                     <div class="absolute right-4 top-4 opacity-15">
-                        <i class="ph-fill ph-calendar-check text-7xl"></i>
+                        <i data-lucide="calendar-check" class="w-20 h-20"></i>
                     </div>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide uppercase backdrop-blur-sm mb-3">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
                         Sesi Akademik Semasa
                     </span>
-                    <h1 class="font-display text-2xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                    <h1 class="font-display text-2xl font-extrabold tracking-tight leading-snug">
                         Sistem Pengesahan Kelas & Jadual
                     </h1>
                     <p class="text-blue-100 text-xs sm:text-sm mt-1.5 leading-relaxed">
@@ -88,7 +118,7 @@
                     
                     <!-- Inline Alert Box (Hidden by default) -->
                     <div id="login-alert" class="hidden rounded-2xl p-4 text-xs sm:text-sm border flex items-start gap-3">
-                        <i id="login-alert-icon" class="ph-fill ph-warning-circle text-xl shrink-0 mt-0.5"></i>
+                        <i id="login-alert-icon" data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
                         <div class="flex-1">
                             <p id="login-alert-title" class="font-bold"></p>
                             <p id="login-alert-msg" class="mt-0.5 leading-relaxed"></p>
@@ -102,7 +132,7 @@
                                 Nama Penuh Pelajar <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
-                                <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                                <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
                                 <input 
                                     type="text" 
                                     id="input-nama" 
@@ -120,7 +150,7 @@
                                 Nombor Matriks Lengkap <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
-                                <i class="ph ph-identification-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                                <i data-lucide="id-card" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
                                 <input 
                                     type="text" 
                                     id="input-matriks" 
@@ -132,7 +162,7 @@
                                 >
                             </div>
                             <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
-                                <i class="ph ph-info text-blue-500"></i>
+                                <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500"></i>
                                 Sila isi nombor matriks penuh tanpa jarak.
                             </p>
                         </div>
@@ -145,7 +175,7 @@
                                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5"
                             >
                                 <span>Daftar / Log Masuk</span>
-                                <i class="ph-bold ph-arrow-right text-lg"></i>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </form>
@@ -199,7 +229,41 @@
 
         // Semak sambungan pelayan & sesi sedia ada
         window.addEventListener('DOMContentLoaded', async () => {
-// ... existing code ... -->
+            lucide.createIcons();
+
+            // Jika sesi masih wujud, tunjuk paparan pengalihan dan terus ke jadual.html
+            try {
+                const rawSession = localStorage.getItem('jadual_student_session');
+                if (rawSession) {
+                    const parsed = JSON.parse(rawSession);
+                    const nama = parsed.nama || parsed.name;
+                    const noMatriks = parsed.noMatriks || parsed.matricNo || parsed.matriks;
+                    if (nama && noMatriks) {
+                        const overlay = document.getElementById('session-redirect-overlay');
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
+                        window.location.replace('jadual.html');
+                        return;
+                    }
+                }
+            } catch (e) {
+                localStorage.removeItem('jadual_student_session');
+            }
+
+            // Uji sambungan Firestore
+            const indicator = document.getElementById('db-indicator');
+            const label = document.getElementById('db-status-label');
+            try {
+                await getDocs(collection(db, "pelajar"));
+                indicator.className = "w-2 h-2 rounded-full bg-emerald-500";
+                label.textContent = "Pelayan Sedia";
+            } catch (err) {
+                console.error("Sambungan Firestore:", err);
+                indicator.className = "w-2 h-2 rounded-full bg-rose-500";
+                label.textContent = "Ralat Sambungan";
+            }
+        });
+
         // ==========================================================
         // FUNGSI UTAMA LOG MASUK / DAFTAR TERUS PELAJAR
         // ==========================================================
@@ -237,42 +301,47 @@
                     });
                 }
 
-                // 2. Jika rekod pelajar SUDAH WUJUD -> Terus log masuk (dan kemaskini nama terkini jika berbeza)
+                // 2. Jika rekod pelajar SUDAH WUJUD -> Kemaskini lastLogin & terus ke jadual.html
                 if (matchedStudent) {
                     const existingName = (matchedStudent.nama || matchedStudent.name || '').trim().toUpperCase();
+                    const updatePayload = {
+                        lastLogin: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    };
                     if (existingName !== rawNama) {
-                        await updateDoc(doc(db, "pelajar", matchedStudent.id), {
-                            nama: rawNama,
-                            name: rawNama,
-                            updatedAt: serverTimestamp()
-                        });
+                        updatePayload.nama = rawNama;
+                        updatePayload.name = rawNama;
                     }
+
+                    await updateDoc(doc(db, "pelajar", matchedStudent.id), updatePayload);
 
                     completeLoginAndRedirect({
                         id: matchedStudent.id,
-                        name: rawNama,
-                        matricNo: rawMatriks,
+                        nama: rawNama,
+                        noMatriks: rawMatriks,
                         isNew: false
                     });
                     return;
                 }
 
-                // 3. Jika No. Matriks BELUM WUJUD -> Terus daftar secara automatik & masuk
+                // 3. Jika No. Matriks BELUM WUJUD -> Daftar automatik & terus ke jadual.html
                 await setDoc(doc(db, "pelajar", rawMatriks), {
                     nama: rawNama,
                     name: rawNama,
                     noMatriks: rawMatriks,
                     matricNo: rawMatriks,
                     kelasAsal: "DIT2C",
-                    scheduleType: "empty",
-                    customSubjects: [],
-                    createdAt: serverTimestamp()
+                    jenisJadual: "belum",
+                    subjekDipilih: [],
+                    senaraiSubjek: [],
+                    createdAt: serverTimestamp(),
+                    lastLogin: serverTimestamp()
                 });
 
                 completeLoginAndRedirect({
                     id: rawMatriks,
-                    name: rawNama,
-                    matricNo: rawMatriks,
+                    nama: rawNama,
+                    noMatriks: rawMatriks,
                     isNew: true
                 });
 
@@ -280,36 +349,97 @@
                 console.error("Ralat semasa log masuk:", error);
                 showAlert("Ralat Sistem", "Gagal berhubung dengan pangkalan data: " + error.message, "error");
             } finally {
-                setLoadingState(btnLogin, false, `<span>Daftar / Log Masuk</span><i class="ph-bold ph-arrow-right text-lg"></i>`);
+                setLoadingState(btnLogin, false, `<span>Daftar / Log Masuk</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`);
             }
         };
 
         // ==========================================================
-        // SIMPAN SESI & ALIH KE JADUAL.HTML
+        // SIMPAN SESI & TERUS ALIH KE JADUAL.HTML
         // ==========================================================
         function completeLoginAndRedirect(sessionData) {
             const payload = {
                 id: sessionData.id,
-                name: sessionData.name,
-                nama: sessionData.name,
-                matricNo: sessionData.matricNo,
-                noMatriks: sessionData.matricNo,
+                nama: sessionData.nama,
+                name: sessionData.nama,
+                noMatriks: sessionData.noMatriks,
+                matricNo: sessionData.noMatriks,
                 loggedInAt: new Date().toISOString()
             };
             localStorage.setItem('jadual_student_session', JSON.stringify(payload));
 
             const greeting = sessionData.isNew 
-                ? `Pendaftaran berjaya! Selamat datang, ${sessionData.name}!` 
-                : `Selamat kembali, ${sessionData.name}!`;
+                ? `Pendaftaran berjaya! Membuka jadual anda...` 
+                : `Log masuk berjaya! Membuka jadual anda...`;
             showToast(greeting, "success");
 
-            setTimeout(() => {
-                window.location.href = 'jadual.html';
-            }, 700);
+            window.location.href = 'jadual.html';
         }
 
         // ==========================================================
-        // FUNGSI BANTUAN (ALERT & TOAST)
+        // FUNGSI BANTUAN (ALERT, LOADING & TOAST)
         // ==========================================================
         function showAlert(title, message, type = 'error') {
-// ... existing code ... -->
+            const box = document.getElementById('login-alert');
+            const titleEl = document.getElementById('login-alert-title');
+            const msgEl = document.getElementById('login-alert-msg');
+
+            box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+
+            if (type === 'error') {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+            } else {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            lucide.createIcons();
+        }
+
+        function hideAlert() {
+            document.getElementById('login-alert').classList.add('hidden');
+        }
+
+        function setLoadingState(btn, isLoading, htmlContent) {
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${htmlContent}</span>`;
+            } else {
+                btn.innerHTML = htmlContent;
+            }
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isError = type === 'error';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium transition-all ${
+                isError ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-slate-900 border-slate-800 text-white'
+            }`;
+            toast.innerHTML = `
+                <i data-lucide="${isError ? 'alert-circle' : 'check-circle'}" class="w-4 h-4 shrink-0 ${isError ? 'text-rose-600' : 'text-emerald-400'}"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
