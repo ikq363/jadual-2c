@@ -256,7 +256,7 @@
             <section id="section-semak-kelas" class="tab-section hidden space-y-6">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">Kenal Pasti Kelas Pelajar Mengikut Subjek</h2>
-                    <p class="text-sm text-slate-500 mt-0.5">Setiap subjek dipaparkan sekali sahaja untuk memudahkan semakan pelajar serta kelas yang dimasuki.</p>
+                    <p class="text-sm text-slate-500 mt-0.5">Pilih subjek dan kelas di bawah untuk mengetahui dengan tepat pelajar mana yang menghadiri kelas tersebut.</p>
                 </div>
 
                 <!-- Filter Bar -->
@@ -268,7 +268,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">2. Tapis Mengikut Kelas Pelajar</label>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">2. Pilih Kelas (Seksyen)</label>
                         <select id="filter-semak-kelas" onchange="renderSemakKelasResults()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none">
                             <option value="">-- Semua Kelas --</option>
                         </select>
@@ -283,7 +283,7 @@
 
                 <!-- Results Container -->
                 <div id="semak-kelas-results" class="space-y-6">
-                    <!-- Dynamic cards rendered here (1 card per subject) -->
+                    <!-- Dynamic cards rendered here -->
                 </div>
             </section>
 
@@ -1121,7 +1121,7 @@
             }
         }
 
-        // --- TAB 2: SEMAK KELAS & SUBJEK (1 KAD BAGI SETIAP SUBJEK) ---
+        // --- TAB 2: SEMAK KELAS & SUBJEK ---
         function populateSemakFilters() {
             const subjekSelect = document.getElementById('filter-semak-subjek');
             const kelasSelect = document.getElementById('filter-semak-kelas');
@@ -1135,21 +1135,11 @@
                     uniqueSubjekMap.set(kod, s.namaSubjek);
                 }
             });
-            state.pelajar.forEach(p => {
-                const resolved = getStudentResolvedSchedule(p);
-                resolved.classes.forEach(cls => {
-                    const kod = (cls.kodSubjek || '').toUpperCase();
-                    if (kod && !uniqueSubjekMap.has(kod)) {
-                        uniqueSubjekMap.set(kod, cls.namaSubjek || kod);
-                    }
-                });
-            });
 
             subjekSelect.innerHTML = `<option value="">-- Semua Subjek --</option>` + 
-                Array.from(uniqueSubjekMap.entries())
-                    .sort((a, b) => a[0].localeCompare(b[0]))
-                    .map(([kod, nama]) => `<option value="${escapeHtml(kod)}">${escapeHtml(kod)} - ${escapeHtml(nama)}</option>`)
-                    .join('');
+                Array.from(uniqueSubjekMap.entries()).map(([kod, nama]) => 
+                    `<option value="${escapeHtml(kod)}">${escapeHtml(kod)} - ${escapeHtml(nama)}</option>`
+                ).join('');
             subjekSelect.value = currentSubjek;
 
             const uniqueKelas = new Set();
@@ -1157,14 +1147,6 @@
                 if (!currentSubjek || (s.kodSubjek || '').toUpperCase() === currentSubjek) {
                     if (s.kelas) uniqueKelas.add(s.kelas.toUpperCase());
                 }
-            });
-            state.pelajar.forEach(p => {
-                const resolved = getStudentResolvedSchedule(p);
-                resolved.classes.forEach(cls => {
-                    if (!currentSubjek || (cls.kodSubjek || '').toUpperCase() === currentSubjek) {
-                        if (cls.kelas) uniqueKelas.add(cls.kelas.toUpperCase());
-                    }
-                });
             });
 
             kelasSelect.innerHTML = `<option value="">-- Semua Kelas --</option>` + 
@@ -1193,129 +1175,108 @@
             const selectedKelas = document.getElementById('filter-semak-kelas').value;
             const container = document.getElementById('semak-kelas-results');
 
-            // 1 kad bagi setiap KOD SUBJEK (tidak berulang walau ada 2 atau lebih entri subjek yang sama)
-            const subjectCardsMap = new Map();
-
-            const ensureSubjectCard = (kod, namaSubjek, fallbackInfo = {}) => {
-                const cleanKod = (kod || '').toUpperCase().trim();
-                if (!cleanKod) return null;
-                if (!subjectCardsMap.has(cleanKod)) {
-                    subjectCardsMap.set(cleanKod, {
-                        kodSubjek: cleanKod,
-                        namaSubjek: namaSubjek || cleanKod,
-                        slotsInfo: [],
-                        seenSlotKeys: new Set(),
-                        studentEntries: []
-                    });
-                }
-                const card = subjectCardsMap.get(cleanKod);
-                if (namaSubjek && card.namaSubjek === cleanKod) {
-                    card.namaSubjek = namaSubjek;
-                }
-                const slotKey = `${fallbackInfo.kelas || ''}__${fallbackInfo.hari || ''}__${fallbackInfo.masaMula || ''}__${fallbackInfo.masaTamat || ''}`;
-                if ((fallbackInfo.kelas || fallbackInfo.hari) && !card.seenSlotKeys.has(slotKey)) {
-                    card.seenSlotKeys.add(slotKey);
-                    card.slotsInfo.push({
-                        kelas: fallbackInfo.kelas || '-',
-                        hari: fallbackInfo.hari || '-',
-                        masa: (fallbackInfo.masaMula && fallbackInfo.masaTamat) ? `${fallbackInfo.masaMula} - ${fallbackInfo.masaTamat}` : '-',
-                        bilik: fallbackInfo.bilik || '-'
-                    });
-                }
-                return card;
-            };
+            const groupMap = new Map();
 
             state.subjek.forEach(s => {
-                ensureSubjectCard(s.kodSubjek, s.namaSubjek, s);
+                const kod = (s.kodSubjek || '').toUpperCase();
+                const kelas = (s.kelas || '').toUpperCase();
+                if (selectedKod && kod !== selectedKod) return;
+                if (selectedKelas && kelas !== selectedKelas) return;
+
+                const key = `${kod}__${kelas}`;
+                if (!groupMap.has(key)) {
+                    groupMap.set(key, {
+                        kodSubjek: kod,
+                        namaSubjek: s.namaSubjek,
+                        kelas: kelas,
+                        hari: s.hari,
+                        masa: `${s.masaMula} - ${s.masaTamat}`,
+                        bilik: s.bilik || '-',
+                        jenis: s.jenis,
+                        students: [],
+                        seenStudentKeys: new Set()
+                    });
+                }
             });
 
             state.pelajar.forEach(pelajar => {
                 const resolved = getStudentResolvedSchedule(pelajar);
-                const seenCodesForThisStudent = new Set();
-
                 resolved.classes.forEach(cls => {
-                    const kod = (cls.kodSubjek || '').toUpperCase().trim();
-                    const kelas = (cls.kelas || '').toUpperCase().trim();
-                    if (!kod) return;
+                    const kod = (cls.kodSubjek || '').toUpperCase();
+                    const kelas = (cls.kelas || '').toUpperCase();
 
-                    const card = ensureSubjectCard(kod, cls.namaSubjek || kod, cls);
-                    if (!card) return;
+                    if (selectedKod && kod !== selectedKod) return;
+                    if (selectedKelas && kelas !== selectedKelas) return;
 
-                    const studentDedupKey = `${pelajar.noMatriks}__${kelas}__${cls.statusTag || ''}`;
-                    if (!seenCodesForThisStudent.has(studentDedupKey)) {
-                        seenCodesForThisStudent.add(studentDedupKey);
-                        card.studentEntries.push({
+                    const key = `${kod}__${kelas}`;
+                    if (!groupMap.has(key)) {
+                        groupMap.set(key, {
+                            kodSubjek: kod,
+                            namaSubjek: cls.namaSubjek || kod,
+                            kelas: kelas,
+                            hari: cls.hari || '-',
+                            masa: `${cls.masaMula || ''} - ${cls.masaTamat || ''}`,
+                            bilik: cls.bilik || '-',
+                            jenis: kelas === 'DIT2C' ? 'asal' : 'lain',
+                            students: [],
+                            seenStudentKeys: new Set()
+                        });
+                    }
+
+                    const group = groupMap.get(key);
+                    const studentKey = (pelajar.noMatriks || pelajar.id || pelajar.nama || '').toUpperCase().trim();
+                    if (!group.seenStudentKeys.has(studentKey)) {
+                        group.seenStudentKeys.add(studentKey);
+                        group.students.push({
                             pelajar,
-                            kelas,
-                            statusTag: cls.statusTag || (kelas === 'DIT2C' ? 'ASAL DIT2C' : `KELAS ${kelas}`),
-                            tagType: cls.tagType || (kelas === 'DIT2C' ? 'asal' : 'custom')
+                            statusTag: cls.statusTag,
+                            tagType: cls.tagType
                         });
                     }
                 });
             });
 
-            let cards = Array.from(subjectCardsMap.values()).sort((a, b) => a.kodSubjek.localeCompare(b.kodSubjek));
-
-            if (selectedKod) {
-                cards = cards.filter(c => c.kodSubjek === selectedKod);
-            }
-
-            if (selectedKelas) {
-                cards = cards
-                    .map(c => ({
-                        ...c,
-                        studentEntries: c.studentEntries.filter(st => st.kelas === selectedKelas)
-                    }))
-                    .filter(c => c.studentEntries.length > 0 || (selectedKod && c.slotsInfo.some(sl => sl.kelas === selectedKelas)));
-            }
-
-            if (cards.length === 0) {
+            if (groupMap.size === 0) {
                 container.innerHTML = `
                     <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center">
                         <i class="ph ph-folder-open text-4xl text-slate-300 mb-2"></i>
-                        <p class="text-slate-600 font-medium">Tiada rekod subjek atau pelajar ditemui untuk tapisan ini.</p>
+                        <p class="text-slate-600 font-medium">Tiada rekod subjek atau kelas ditemui untuk tapisan ini.</p>
                         <p class="text-xs text-slate-400 mt-1">Sila pastikan subjek telah ditambah di menu "Urus Subjek & Kelas".</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = cards.map(card => {
-                const classesTakenSet = new Set(card.studentEntries.map(st => st.kelas).filter(Boolean));
-                const classesTakenText = classesTakenSet.size > 0
-                    ? Array.from(classesTakenSet).sort().join(', ')
-                    : (card.slotsInfo[0]?.kelas || '-');
-
+            container.innerHTML = Array.from(groupMap.values()).map(group => {
+                const isAsal = group.jenis === 'asal';
                 return `
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/80">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isAsal ? 'bg-slate-50/80' : 'bg-amber-50/40'}">
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">${escapeHtml(card.kodSubjek)}</span>
-                                    <h3 class="font-bold text-base text-slate-900">${escapeHtml(card.namaSubjek)}</h3>
-                                    <span class="px-3 py-1 rounded-lg text-xs font-extrabold bg-indigo-100 text-indigo-900">
-                                        KELAS: ${escapeHtml(classesTakenText)}
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">${escapeHtml(group.kodSubjek)}</span>
+                                    <h3 class="font-bold text-base text-slate-900">${escapeHtml(group.namaSubjek)}</h3>
+                                    <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${isAsal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                        KELAS: ${escapeHtml(group.kelas)}
                                     </span>
                                 </div>
-                                ${card.slotsInfo.length > 0 ? `
-                                    <div class="text-xs text-slate-500 mt-1.5 flex items-center gap-3 flex-wrap">
-                                        ${card.slotsInfo.map(sl => `
-                                            <span><i class="ph ph-calendar-blank mr-1"></i>${escapeHtml(sl.kelas)} • ${escapeHtml(sl.hari)} (${escapeHtml(sl.masa)})</span>
-                                        `).join('')}
-                                    </div>
-                                ` : ''}
+                                <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-3 flex-wrap">
+                                    <span><i class="ph ph-calendar-blank mr-1"></i>${escapeHtml(group.hari)}</span>
+                                    <span><i class="ph ph-clock mr-1"></i>${escapeHtml(group.masa)}</span>
+                                    <span><i class="ph ph-map-pin mr-1"></i>Bilik: ${escapeHtml(group.bilik)}</span>
+                                </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <div class="text-right">
-                                    <span class="text-2xl font-extrabold text-slate-900">${card.studentEntries.length}</span>
+                                    <span class="text-2xl font-extrabold text-slate-900">${group.students.length}</span>
                                     <span class="text-xs font-medium text-slate-500 block">Pelajar Masuk</span>
                                 </div>
                             </div>
                         </div>
 
-                        ${card.studentEntries.length === 0 ? `
+                        ${group.students.length === 0 ? `
                             <div class="p-6 text-center text-xs text-slate-400">
-                                Tiada pelajar direkodkan masuk untuk subjek ${escapeHtml(card.kodSubjek)}.
+                                Tiada pelajar direkodkan masuk ke kelas ${escapeHtml(group.kelas)} untuk subjek ini.
                             </div>
                         ` : `
                             <div class="overflow-x-auto">
@@ -1325,27 +1286,21 @@
                                             <th class="py-2.5 px-5 w-12">Bil</th>
                                             <th class="py-2.5 px-4">Nama Penuh Pelajar</th>
                                             <th class="py-2.5 px-4">No. Matriks</th>
-                                            <th class="py-2.5 px-4">Kelas Dimasuki</th>
-                                            <th class="py-2.5 px-4">Status</th>
+                                            <th class="py-2.5 px-4">Status Kemasukan</th>
                                             <th class="py-2.5 px-5 text-right">Jadual</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-slate-100 text-sm">
-                                        ${card.studentEntries.map((st, idx) => {
+                                        ${group.students.map((st, idx) => {
                                             let badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
                                             if (st.tagType === 'pindah') badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
-                                            if (st.tagType === 'tambah' || st.tagType === 'custom') badgeClass = "bg-blue-50 text-blue-700 border-blue-200";
+                                            if (st.tagType === 'tambah') badgeClass = "bg-blue-50 text-blue-700 border-blue-200";
 
                                             return `
                                                 <tr class="hover:bg-slate-50/80 transition">
                                                     <td class="py-3 px-5 text-slate-400 text-xs">${idx + 1}</td>
                                                     <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(st.pelajar.nama)}</td>
                                                     <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(st.pelajar.noMatriks)}</td>
-                                                    <td class="py-3 px-4">
-                                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-white">
-                                                            ${escapeHtml(st.kelas)}
-                                                        </span>
-                                                    </td>
                                                     <td class="py-3 px-4">
                                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
                                                             ${escapeHtml(st.statusTag)}
