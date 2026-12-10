@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadual Kelas Saya - Sistem Jadual & Kelas DIT2C</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ========================================================== -->
+    <!-- TOP HEADER BAR                                             -->
+    <!-- ========================================================== -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <!-- Brand & Student Info -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
+                    <i data-lucide="calendar-days" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 id="header-student-name" class="font-display font-bold text-xs sm:text-base text-white truncate">
+                            MEMUATKAN PELAJAR...
+                        </h1>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] sm:text-xs text-slate-300">
+                        <span id="header-student-matric" class="font-mono font-bold text-blue-400">---</span>
+                        <span class="text-slate-600">•</span>
+                        <span id="header-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">
+                            Jadual Kosong
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <a href="admin.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition border border-slate-700/80" title="Panel Pentadbir">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-400"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </a>
+                <button onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold transition border border-rose-500/30" title="Log Keluar">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                     -->
+    <!-- ========================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- Unsaved Changes Banner (Hidden by default) -->
+        <div id="unsaved-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-2.5 text-amber-900">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-amber-600 shrink-0"></i>
+                <p class="text-xs sm:text-sm font-medium">
+                    Anda mempunyai perubahan jadual yang <strong>belum disimpan</strong>. Tekan butang <strong>Simpan Jadual Saya</strong> untuk mengemaskini rekod anda.
+                </p>
+            </div>
+            <button onclick="saveTimetableToFirestore()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Sekarang</span>
+            </button>
+        </div>
+
+        <!-- Time Clash Alert Banner (Hidden unless clash exists) -->
+        <div id="clash-banner" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 shadow-sm">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+            <div class="text-xs sm:text-sm text-rose-900">
+                <p class="font-bold">Amaran Pertindihan Masa Dikesan!</p>
+                <p id="clash-details" class="mt-0.5 text-rose-700"></p>
+            </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- ACTION & MODE SELECTION BAR                                -->
+        <!-- ========================================================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                        <span>Tetapan Jadual Waktu</span>
+                        <span id="mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                            Jadual Kosong
+                        </span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Pilih jadual asal kelas <strong>DIT2C</strong> atau bina jadual <strong>Custom</strong> (tambah subjek, pindah kelas, atau drop).
+                    </p>
+                </div>
+
+                <!-- Primary Save Button -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-save-jadual" onclick="saveTimetableToFirestore()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Jadual Saya</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Mode & Customization Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 pt-2 border-t border-slate-100">
+                <!-- Option 1: Jadual Asal DIT2C -->
+                <button onclick="applyDefaultDIT2C()" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-bold transition">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                    <span>Guna Jadual Asal DIT2C</span>
+                </button>
+
+                <!-- Option 2: Custom (Tambah / Pindah Kelas) -->
+                <button onclick="openSubjectModal()" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span>Tambah / Pindah Kelas Subjek</span>
+                </button>
+
+                <!-- Option 3: Kosongkan Jadual -->
+                <button onclick="confirmClearTimetable()" class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs sm:text-sm font-semibold transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+                    <span>Kosongkan Jadual</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- TIMETABLE GRID (FIT IN PAGE ON MOBILE & DESKTOP)           -->
+        <!-- ========================================================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-3.5 sm:px-5 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="grid" class="w-4 h-4 text-blue-600"></i>
+                    <span class="font-display font-bold text-xs sm:text-sm text-slate-800">Jadual Waktu Mingguan (8:00 PG – 5:00 PTG)</span>
+                </div>
+                <span class="text-[10px] sm:text-xs text-slate-500 flex items-center gap-1">
+                    <i data-lucide="hand" class="w-3.5 h-3.5 text-blue-500"></i>
+                    <span class="sm:hidden">Tekan petak untuk butiran / drop</span>
+                    <span class="hidden sm:inline">Klik mana-mana subjek untuk butiran penuh atau drop subjek</span>
+                </span>
+            </div>
+
+            <!-- Fit-in-page Table Container (No horizontal scrollbar on mobile) -->
+            <div class="w-full">
+                <table class="w-full table-fixed border-collapse select-none">
+                    <thead>
+                        <tr class="bg-slate-900 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+                            <!-- Time Column Header -->
+                            <th class="w-[13%] sm:w-[11%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
+                                <span class="sm:hidden">MASA</span>
+                                <span class="hidden sm:inline">WAKTU</span>
+                            </th>
+                            <!-- 5 Days Equal Width (17.4% each on mobile) -->
+                            <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
+                                <span class="sm:hidden">ISN</span>
+                                <span class="hidden sm:inline">ISNIN</span>
+                            </th>
+                            <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
+                                <span class="sm:hidden">SEL</span>
+                                <span class="hidden sm:inline">SELASA</span>
+                            </th>
+                            <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
+                                <span class="sm:hidden">RAB</span>
+                                <span class="hidden sm:inline">RABU</span>
+                            </th>
+                            <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
+                                <span class="sm:hidden">KHA</span>
+                                <span class="hidden sm:inline">KHAMIS</span>
+                            </th>
+                            <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center">
+                                <span class="sm:hidden">JUM</span>
+                                <span class="hidden sm:inline">JUMAAT</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetable-body" class="divide-y divide-slate-200 text-[10px] sm:text-xs">
+                        <!-- 9 rows (08:00 - 17:00) rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- ACTIVE SUBJECTS SUMMARY LIST (WITH QUICK DROP / SWITCH)    -->
+        <!-- ========================================================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">Senarai Subjek Aktif Anda</h3>
+                    <p class="text-xs text-slate-500">Urus atau gugurkan (drop) subjek yang tidak diambil pada semester ini.</p>
+                </div>
+                <span id="active-subject-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                    0 Subjek
+                </span>
+            </div>
+
+            <div id="active-subjects-list" class="divide-y divide-slate-100">
+                <div class="p-8 text-center text-xs sm:text-sm text-slate-400">
+                    Jadual anda masih kosong. Tekan <strong>"Guna Jadual Asal DIT2C"</strong> atau <strong>"Tambah / Pindah Kelas Subjek"</strong> di atas.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 1: TAMBAH / PINDAH KELAS SUBJEK                      -->
+    <!-- ========================================================== -->
+    <div id="modal-subjects" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50 flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="font-display font-bold text-base sm:text-xl text-slate-900">Tambah atau Pindah Kelas Subjek</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Pilih subjek dan kelas yang anda masuki. Jika kod subjek sudah ada, sistem akan menukar kelas secara automatik.</p>
+                </div>
+                <button onclick="closeSubjectModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Filter & Search Controls -->
+            <div class="p-3.5 sm:px-6 border-b border-slate-100 bg-white grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="relative sm:col-span-2">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="modal-search-subject" oninput="renderAvailableSubjectsModal()" placeholder="Cari kod subjek, nama subjek atau pensyarah..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:border-blue-500 focus:outline-none">
+                </div>
+                <select id="modal-filter-class" onchange="renderAvailableSubjectsModal()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:border-blue-500 focus:outline-none">
+                    <option value="ALL">Semua Kelas</option>
+                </select>
+            </div>
+
+            <!-- Available Subjects List -->
+            <div id="modal-subjects-list" class="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/50">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-3.5 sm:px-6 border-t border-slate-100 bg-white flex justify-end">
+                <button onclick="closeSubjectModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+                    Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 2: BUTIRAN SUBJEK & TINDAKAN (TAP ON CELL)           -->
+    <!-- ========================================================== -->
+    <div id="modal-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="detail-kod" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold font-mono">KOD</span>
+                        <span id="detail-kelas" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">KELAS</span>
+                    </div>
+                    <h3 id="detail-nama" class="font-display font-bold text-base sm:text-lg text-slate-900 mt-2">Nama Subjek</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs sm:text-sm border border-slate-100">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Hari & Waktu:</span>
+                    <span id="detail-masa" class="font-bold text-slate-800">-</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Bilik / Makmal:</span>
+                    <span id="detail-bilik" class="font-bold text-slate-800">-</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Pensyarah:</span>
+                    <span id="detail-pensyarah" class="font-semibold text-slate-800">-</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <button id="btn-detail-switch" class="flex-1 py-2.5 px-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    <span>Pindah Kelas</span>
+                </button>
+                <button id="btn-detail-drop" class="flex-1 py-2.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Drop Subjek Ini</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 3: PENGESAHAN KOSONGKAN JADUAL                       -->
+    <!-- ========================================================== -->
+    <div id="modal-confirm-clear" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-display font-bold text-lg text-slate-900">Kosongkan Jadual?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Semua subjek dalam paparan jadual semasa akan dibuang supaya anda boleh mula semula dari jadual kosong.</p>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button onclick="closeConfirmClearModal()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition">
+                    Batal
+                </button>
+                <button onclick="executeClearTimetable()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm transition">
+                    Ya, Kosongkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT & FIREBASE FIRESTORE LOGIC                      -->
+    <!-- ========================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getFirestore, collection, doc, getDoc, onSnapshot, setDoc, updateDoc, serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Konfigurasi Firebase Projek jadual-dit2c
+        const firebaseConfig = {
+            apiKey: "AIzaSyCC_YDsbMo1kFZb87Go4NuVKqUYkT_B210",
+            authDomain: "jadual-dit2c.firebaseapp.com",
+            projectId: "jadual-dit2c",
+            storageBucket: "jadual-dit2c.firebasestorage.app",
+            messagingSenderId: "958984342527",
+            appId: "1:958984342527:web:3189add5799f0e5ab935ca",
+            measurementId: "G-0W0XK6TXGY"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Konstanta Jadual (8:00 Pagi - 5:00 Petang, 1 slot = 1 jam)
+        const DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
+        const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16]; // 8:00-9:00 hingga 16:00-17:00
+
+        // Palet Warna Pastel & Kontras Tinggi untuk Blok Subjek
+        const COLOR_PALETTES = [
+            { bg: 'bg-blue-100/90', border: 'border-blue-400', text: 'text-blue-950', badge: 'bg-blue-600 text-white' },
+            { bg: 'bg-emerald-100/90', border: 'border-emerald-400', text: 'text-emerald-950', badge: 'bg-emerald-600 text-white' },
+            { bg: 'bg-amber-100/90', border: 'border-amber-400', text: 'text-amber-950', badge: 'bg-amber-600 text-white' },
+            { bg: 'bg-purple-100/90', border: 'border-purple-400', text: 'text-purple-950', badge: 'bg-purple-600 text-white' },
+            { bg: 'bg-cyan-100/90', border: 'border-cyan-400', text: 'text-cyan-950', badge: 'bg-cyan-600 text-white' },
+            { bg: 'bg-rose-100/90', border: 'border-rose-400', text: 'text-rose-950', badge: 'bg-rose-600 text-white' },
+            { bg: 'bg-indigo-100/90', border: 'border-indigo-400', text: 'text-indigo-950', badge: 'bg-indigo-600 text-white' },
+            { bg: 'bg-teal-100/90', border: 'border-teal-400', text: 'text-teal-950', badge: 'bg-teal-600 text-white' }
+        ];
+
+        // State Aplikasi
+        let session = null;
+        let allSubjects = [];        // Semua subjek dari koleksi Firestore 'subjek'
+        let selectedSubjectIds = []; // ID subjek yang dipilih pelajar
+        let currentMode = 'kosong';  // 'kosong' | 'asal' | 'custom'
+        let hasUnsavedChanges = false;
+        let initialLoadComplete = false;
+
+        // ==========================================================
+        // 1. SEMAKAN SESI PELAJAR
+        // ==========================================================
+        function checkAuthSession() {
+            const rawSession = localStorage.getItem('jadual_student_session');
+            if (!rawSession) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            try {
+                const parsed = JSON.parse(rawSession);
+                const nama = parsed.nama || parsed.name;
+                const matriks = parsed.matriks || parsed.matricNo || parsed.noMatriks || parsed.id;
+                if (!nama || !matriks) {
+                    localStorage.removeItem('jadual_student_session');
+                    window.location.href = 'index.html';
+                    return null;
+                }
+                return {
+                    id: (parsed.id || matriks).toUpperCase(),
+                    nama: nama.toUpperCase(),
+                    matriks: matriks.toUpperCase()
+                };
+            } catch (e) {
+                localStorage.removeItem('jadual_student_session');
+                window.location.href = 'index.html';
+                return null;
+            }
+        }
+
+        // ==========================================================
+        // 2. INISIALISASI & PENDENGAR MASA NYATA FIRESTORE
+        // ==========================================================
+        async function initApp() {
+            session = checkAuthSession();
+            if (!session) return;
+
+            document.getElementById('header-student-name').textContent = session.nama;
+            document.getElementById('header-student-matric').textContent = session.matriks;
+            lucide.createIcons();
+
+            // Dengar koleksi 'subjek' secara masa nyata
+            onSnapshot(collection(db, "subjek"), (snapshot) => {
+                allSubjects = snapshot.docs.map(docSnap => {
+                    const d = docSnap.data();
+                    return {
+                        id: docSnap.id,
+                        kod: (d.kod || d.kodSubjek || '').toUpperCase().trim(),
+                        nama: d.nama || d.namaSubjek || '',
+                        kelas: (d.kelas || '').toUpperCase().trim(),
+                        kategori: d.kategori || d.jenis || ((d.kelas || '').toUpperCase() === 'DIT2C' ? 'asal' : 'lain'),
+                        hari: d.hari || 'Isnin',
+                        masaMula: d.masaMula || '08:00',
+                        masaTamat: d.masaTamat || '09:00',
+                        bilik: d.bilik || '-',
+                        pensyarah: d.pensyarah || '-'
+                    };
+                });
+
+                // Muatkan rekod pelajar sekali selepas senarai subjek tersedia
+                if (!initialLoadComplete) {
+                    loadStudentRecord();
+                } else {
+                    renderAll();
+                }
+            }, (err) => {
+                console.error("Ralat memuatkan subjek:", err);
+                showToast("Gagal memuatkan senarai subjek: " + err.message, "error");
+            });
+        }
+
+        async function loadStudentRecord() {
+            try {
+                const studentRef = doc(db, "pelajar", session.matriks);
+                const snap = await getDoc(studentRef);
+
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const savedIds = Array.isArray(data.senaraiSubjek) ? data.senaraiSubjek : [];
+                    const savedType = data.jenisJadual || (savedIds.length > 0 ? 'custom' : 'kosong');
+
+                    if (savedType === 'asal' && savedIds.length === 0) {
+                        // Jika mod 'asal' tanpa senarai ID eksplisit, ambil semua subjek kategori 'asal'
+                        selectedSubjectIds = allSubjects
+                            .filter(s => s.kategori === 'asal' || s.kelas === 'DIT2C')
+                            .map(s => s.id);
+                    } else {
+                        // Tapis hanya ID subjek yang masih wujud dalam koleksi 'subjek'
+                        selectedSubjectIds = savedIds.filter(id => allSubjects.some(s => s.id === id));
+                    }
+                    currentMode = savedType;
+                } else {
+                    // Pelajar baharu: mula dengan jadual kosong
+                    selectedSubjectIds = [];
+                    currentMode = 'kosong';
+                }
+
+                initialLoadComplete = true;
+                hasUnsavedChanges = false;
+                renderAll();
+            } catch (err) {
+                console.error("Ralat memuatkan rekod pelajar:", err);
+                showToast("Ralat memuatkan rekod jadual anda.", "error");
+                initialLoadComplete = true;
+                renderAll();
+            }
+        }
+
+        // ==========================================================
+        // 3. FUNGSI KAWALAN MOD & UBAH SUAI JADUAL
+        // ==========================================================
+        window.applyDefaultDIT2C = function() {
+            const defaultSubs = allSubjects.filter(s => s.kategori === 'asal' || s.kelas === 'DIT2C');
+            if (defaultSubs.length === 0) {
+                showToast("Pentadbir belum menetapkan subjek untuk Jadual Asal DIT2C.", "error");
+                return;
+            }
+            selectedSubjectIds = defaultSubs.map(s => s.id);
+            currentMode = 'asal';
+            markUnsaved();
+            renderAll();
+            showToast(`Jadual Asal DIT2C (${defaultSubs.length} subjek) telah dimuatkan. Tekan 'Simpan Jadual Saya'.`, "success");
+        };
+
+        window.toggleSubjectSelection = function(subjectId) {
+            const target = allSubjects.find(s => s.id === subjectId);
+            if (!target) return;
+
+            const existsIdx = selectedSubjectIds.indexOf(subjectId);
+            if (existsIdx !== -1) {
+                // Drop subjek ini
+                selectedSubjectIds.splice(existsIdx, 1);
+                showToast(`Subjek ${target.kod} (${target.kelas}) telah digugurkan.`, "info");
+            } else {
+                // Semak jika kod subjek yang sama sudah ada dalam kelas berbeza -> Pindah Kelas automatik
+                const sameCodeIndices = [];
+                selectedSubjectIds.forEach((id, idx) => {
+                    const sub = allSubjects.find(s => s.id === id);
+                    if (sub && sub.kod === target.kod) {
+                        sameCodeIndices.push(idx);
+                    }
+                });
+
+                if (sameCodeIndices.length > 0) {
+                    // Buang kelas lama untuk kod subjek yang sama
+                    for (let i = sameCodeIndices.length - 1; i >= 0; i--) {
+                        selectedSubjectIds.splice(sameCodeIndices[i], 1);
+                    }
+                    selectedSubjectIds.push(subjectId);
+                    showToast(`Berjaya pindah kelas ${target.kod} ke kelas ${target.kelas}!`, "success");
+                } else {
+                    selectedSubjectIds.push(subjectId);
+                    showToast(`Subjek ${target.kod} (${target.kelas}) ditambah ke jadual.`, "success");
+                }
+            }
+
+            // Tentukan sama ada jadual sekarang masih sepadan dengan Jadual Asal DIT2C atau Custom
+            recalculateMode();
+            markUnsaved();
+            renderAll();
+            renderAvailableSubjectsModal();
+        };
+
+        window.dropSubjectById = function(subjectId) {
+            const target = allSubjects.find(s => s.id === subjectId);
+            selectedSubjectIds = selectedSubjectIds.filter(id => id !== subjectId);
+            recalculateMode();
+            markUnsaved();
+            closeDetailModal();
+            renderAll();
+            if (target) {
+                showToast(`Subjek ${target.kod} (${target.kelas}) telah digugurkan (Drop).`, "info");
+            }
+        };
+
+        window.confirmClearTimetable = function() {
+            const modal = document.getElementById('modal-confirm-clear');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeConfirmClearModal = function() {
+            const modal = document.getElementById('modal-confirm-clear');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.executeClearTimetable = function() {
+            selectedSubjectIds = [];
+            currentMode = 'kosong';
+            markUnsaved();
+            closeConfirmClearModal();
+            renderAll();
+            showToast("Jadual telah dikosongkan. Tekan 'Simpan Jadual Saya' untuk mengesahkan.", "info");
+        };
+
+        function recalculateMode() {
+            if (selectedSubjectIds.length === 0) {
+                currentMode = 'kosong';
+                return;
+            }
+            const defaultIds = allSubjects
+                .filter(s => s.kategori === 'asal' || s.kelas === 'DIT2C')
+                .map(s => s.id)
+                .sort();
+            const currentSorted = [...selectedSubjectIds].sort();
+
+            const isExactDefault = defaultIds.length > 0 &&
+                defaultIds.length === currentSorted.length &&
+                defaultIds.every((val, idx) => val === currentSorted[idx]);
+
+            currentMode = isExactDefault ? 'asal' : 'custom';
+        }
+
+        function markUnsaved() {
+            hasUnsavedChanges = true;
+            document.getElementById('unsaved-banner').classList.remove('hidden');
+        }
+
+        // ==========================================================
+        // 4. SIMPAN JADUAL KE FIRESTORE ('pelajar' & 'jadual_pelajar')
+        // ==========================================================
+        window.saveTimetableToFirestore = async function() {
+            const btn = document.getElementById('btn-save-jadual');
+            const activeSubjects = getActiveSubjectObjects();
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>`;
+                lucide.createIcons();
+
+                // 1. Simpan ke koleksi utama 'pelajar' mengikut spesifikasi
+                await setDoc(doc(db, "pelajar", session.matriks), {
+                    nama: session.nama,
+                    noMatriks: session.matriks,
+                    matriks: session.matriks,
+                    jenisJadual: currentMode, // 'asal' | 'custom' | 'kosong'
+                    senaraiSubjek: selectedSubjectIds,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                // 2. Segerakkan juga ke koleksi 'jadual_pelajar' supaya paparan admin sentiasa terkini
+                const formattedSubjekList = activeSubjects.map(s => ({
+                    subjekId: s.id,
+                    kodSubjek: s.kod,
+                    namaSubjek: s.nama,
+                    kelas: s.kelas,
+                    hari: s.hari,
+                    masaMula: s.masaMula,
+                    masaTamat: s.masaTamat,
+                    bilik: s.bilik,
+                    jenis: s.kategori,
+                    statusTag: s.kategori === 'asal' ? 'ASAL DIT2C' : `KELAS ${s.kelas}`,
+                    tagType: s.kategori === 'asal' ? 'asal' : 'custom'
+                }));
+
+                await setDoc(doc(db, "jadual_pelajar", session.matriks), {
+                    nama: session.nama,
+                    noMatriks: session.matriks,
+                    mod: currentMode,
+                    gunaJadualAsal: currentMode === 'asal',
+                    senaraiSubjek: formattedSubjekList,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                hasUnsavedChanges = false;
+                document.getElementById('unsaved-banner').classList.add('hidden');
+                updateStatusBadges();
+                showToast("Jadual anda berjaya disimpan ke sistem!", "success");
+
+            } catch (err) {
+                console.error("Ralat menyimpan jadual:", err);
+                showToast("Gagal menyimpan jadual: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Jadual Saya</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // ==========================================================
+        // 5. LUKIS GRID JADUAL 8:00 PG - 5:00 PTG (FIT IN PAGE)
+        // ==========================================================
+        function parseHour(timeStr) {
+            if (!timeStr) return 8;
+            const parts = String(timeStr).split(':');
+            const h = parseInt(parts[0], 10);
+            return isNaN(h) ? 8 : h;
+        }
+
+        function getActiveSubjectObjects() {
+            return selectedSubjectIds
+                .map(id => allSubjects.find(s => s.id === id))
+                .filter(Boolean);
+        }
+
+        function getColorForSubjectCode(kod) {
+            let hash = 0;
+            for (let i = 0; i < kod.length; i++) {
+                hash = kod.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return COLOR_PALETTES[Math.abs(hash) % COLOR_PALETTES.length];
+        }
+
+        function renderTimetableGrid() {
+            const tbody = document.getElementById('timetable-body');
+            const activeSubjects = getActiveSubjectObjects();
+
+            // Jejaki sel yang telah digabungkan oleh rowspan untuk setiap hari
+            const skipMap = {};
+            DAYS.forEach(d => skipMap[d] = new Set());
+
+            // Jejaki pertindihan masa (clash)
+            const clashes = [];
+
+            let rowsHtml = '';
+
+            HOURS.forEach(hour => {
+                const nextHour = hour + 1;
+                const mobileTimeLabel = `${hour}-${nextHour}`;
+                const desktopTimeLabel = `${String(hour).padStart(2, '0')}:00 - ${String(nextHour).padStart(2, '0')}:00`;
+
+                rowsHtml += `<tr class="h-12 sm:h-16">`;
+
+                // Kolum Masa (Kiri)
+                rowsHtml += `
+                    <td class="bg-slate-50 border-r border-slate-200 text-center align-middle px-0.5 sm:px-2 font-mono font-bold text-slate-600 text-[9px] sm:text-xs">
+                        <span class="sm:hidden block leading-tight">${hour}:00<br><span class="text-slate-400 font-normal">${nextHour}:00</span></span>
+                        <span class="hidden sm:inline">${desktopTimeLabel}</span>
+                    </td>
+                `;
+
+                // Kolum 5 Hari (Isnin - Jumaat)
+                DAYS.forEach(day => {
+                    if (skipMap[day].has(hour)) {
+                        return; // Sel ini sudah diliputi oleh rowspan di atas
+                    }
+
+                    // Cari semua subjek yang bermula pada hari & jam ini
+                    const startingSubjects = activeSubjects.filter(s => {
+                        if (s.hari !== day) return false;
+                        const startH = parseHour(s.masaMula);
+                        return startH === hour;
+                    });
+
+                    // Semak juga jika ada subjek lain yang sedang berlangsung pada jam ini (untuk kesan pertindihan)
+                    const ongoingSubjects = activeSubjects.filter(s => {
+                        if (s.hari !== day) return false;
+                        const startH = parseHour(s.masaMula);
+                        const endH = Math.max(startH + 1, parseHour(s.masaTamat));
+                        return hour >= startH && hour < endH;
+                    });
+
+                    if (ongoingSubjects.length > 1) {
+                        const clashDesc = `${day} (${String(hour).padStart(2, '0')}:00): ${ongoingSubjects.map(x => `${x.kod} [${x.kelas}]`).join(' bertindih dengan ')}`;
+                        if (!clashes.includes(clashDesc)) clashes.push(clashDesc);
+                    }
+
+                    if (startingSubjects.length === 0) {
+                        // Petak Kosong
+                        rowsHtml += `
+                            <td onclick="openSubjectModal('${day}')" class="border-r last:border-r-0 border-slate-100 hover:bg-blue-50/40 cursor-pointer transition p-0.5 sm:p-1 align-middle text-center group">
+                                <span class="opacity-0 group-hover:opacity-100 text-[10px] text-blue-500 font-semibold transition hidden sm:inline">+ Tambah</span>
+                            </td>
+                        `;
+                    } else {
+                        // Kira tempoh jam (rowspan)
+                        const primarySub = startingSubjects[0];
+                        const startH = parseHour(primarySub.masaMula);
+                        const endH = Math.min(17, Math.max(startH + 1, parseHour(primarySub.masaTamat)));
+                        const span = Math.max(1, endH - startH);
+
+                        for (let h = startH + 1; h < startH + span; h++) {
+                            skipMap[day].add(h);
+                        }
+
+                        const isClashCell = ongoingSubjects.length > 1 || startingSubjects.length > 1;
+                        const palette = getColorForSubjectCode(primarySub.kod);
+
+                        rowsHtml += `
+                            <td rowspan="${span}" class="border-r last:border-r-0 border-slate-200 p-0.5 sm:p-1 align-stretch">
+                                <div class="h-full flex flex-col gap-0.5">
+                                    ${startingSubjects.map(sub => {
+                                        const c = isClashCell 
+                                            ? { bg: 'bg-rose-100', border: 'border-rose-500', text: 'text-rose-950', badge: 'bg-rose-600 text-white' }
+                                            : getColorForSubjectCode(sub.kod);
+                                        return `
+                                            <button type="button" onclick="openDetailModal('${sub.id}')" class="w-full h-full flex-1 rounded-lg sm:rounded-xl border-l-2 sm:border-l-4 ${c.bg} ${c.border} ${c.text} p-1 sm:p-2 text-left flex flex-col justify-between hover:brightness-95 active:scale-[0.98] transition overflow-hidden shadow-xs">
+                                                <div class="w-full">
+                                                    <div class="flex items-center justify-between gap-0.5">
+                                                        <span class="font-mono font-extrabold text-[8px] sm:text-[11px] leading-tight truncate">${escapeHtml(sub.kod)}</span>
+                                                        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${c.badge}">${escapeHtml(sub.kelas)}</span>
+                                                    </div>
+                                                    <p class="font-semibold text-[8px] sm:text-xs leading-tight line-clamp-2 mt-0.5">${escapeHtml(sub.nama)}</p>
+                                                </div>
+                                                <div class="w-full mt-1 flex items-center justify-between gap-0.5 text-[7px] sm:text-[10px] font-bold opacity-85">
+                                                    <span class="truncate">${escapeHtml(sub.kelas)}</span>
+                                                    <span class="hidden sm:inline truncate">${escapeHtml(sub.bilik)}</span>
+                                                </div>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </td>
+                        `;
+                    }
+                });
+
+                rowsHtml += `</tr>`;
+            });
+
+            tbody.innerHTML = rowsHtml;
+
+            // Papar atau sembunyikan amaran pertindihan masa
+            const clashBanner = document.getElementById('clash-banner');
+            if (clashes.length > 0) {
+                document.getElementById('clash-details').textContent = clashes.join(' • ');
+                clashBanner.classList.remove('hidden');
+            } else {
+                clashBanner.classList.add('hidden');
+            }
+        }
+
+        // ==========================================================
+        // 6. SENARAI SUBJEK AKTIF & STATUS BADGES
+        // ==========================================================
+        function renderActiveSubjectsList() {
+            const container = document.getElementById('active-subjects-list');
+            const activeSubjects = getActiveSubjectObjects().sort((a, b) => {
+                const d = DAYS.indexOf(a.hari) - DAYS.indexOf(b.hari);
+                return d !== 0 ? d : a.masaMula.localeCompare(b.masaMula);
+            });
+
+            document.getElementById('active-subject-count').textContent = `${activeSubjects.length} Subjek`;
+
+            if (activeSubjects.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-xs sm:text-sm text-slate-400">
+                        Jadual anda masih kosong. Tekan <strong>"Guna Jadual Asal DIT2C"</strong> atau <strong>"Tambah / Pindah Kelas Subjek"</strong> di atas.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activeSubjects.map(sub => {
+                const isAsal = sub.kategori === 'asal' || sub.kelas === 'DIT2C';
+                return `
+                    <div class="p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(sub.kod)}</span>
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isAsal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    Kelas ${escapeHtml(sub.kelas)}
+                                </span>
+                                <h4 class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(sub.nama)}</h4>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-3 flex-wrap">
+                                <span><strong>${escapeHtml(sub.hari)}</strong> • ${escapeHtml(sub.masaMula)} - ${escapeHtml(sub.masaTamat)}</span>
+                                <span>Bilik: <strong>${escapeHtml(sub.bilik)}</strong></span>
+                                ${sub.pensyarah && sub.pensyarah !== '-' ? `<span>Pensyarah: ${escapeHtml(sub.pensyarah)}</span>` : ''}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="openSubjectModal('', '${escapeHtml(sub.kod)}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                                <span>Pindah Kelas</span>
+                            </button>
+                            <button onclick="dropSubjectById('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Drop</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStatusBadges() {
+            const headerPill = document.getElementById('header-status-pill');
+            const modeBadge = document.getElementById('mode-badge');
+
+            if (currentMode === 'asal') {
+                headerPill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                headerPill.textContent = "Jadual Asal DIT2C";
+                modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800";
+                modeBadge.textContent = "Mod: Jadual Asal DIT2C";
+            } else if (currentMode === 'custom') {
+                headerPill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                headerPill.textContent = "Jadual Custom";
+                modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800";
+                modeBadge.textContent = "Mod: Jadual Custom";
+            } else {
+                headerPill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300";
+                headerPill.textContent = "Jadual Kosong";
+                modeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600";
+                modeBadge.textContent = "Mod: Jadual Kosong";
+            }
+        }
+
+        function renderAll() {
+            updateStatusBadges();
+            renderTimetableGrid();
+            renderActiveSubjectsList();
+            lucide.createIcons();
+        }
+
+        // ==========================================================
+        // 7. MODAL PILIHAN SUBJEK & BUTIRAN SEL
+        // ==========================================================
+        window.openSubjectModal = function(filterDay = '', prefillSearch = '') {
+            // Isi senarai kelas unik dalam dropdown penapis
+            const classSelect = document.getElementById('modal-filter-class');
+            const currentClassVal = classSelect.value;
+            const uniqueClasses = [...new Set(allSubjects.map(s => s.kelas).filter(Boolean))].sort();
+
+            classSelect.innerHTML = `<option value="ALL">Semua Kelas</option>` +
+                uniqueClasses.map(c => `<option value="${escapeHtml(c)}">Kelas ${escapeHtml(c)}</option>`).join('');
+            if (uniqueClasses.includes(currentClassVal)) {
+                classSelect.value = currentClassVal;
+            }
+
+            if (prefillSearch) {
+                document.getElementById('modal-search-subject').value = prefillSearch;
+            } else if (filterDay) {
+                document.getElementById('modal-search-subject').value = filterDay;
+            } else {
+                document.getElementById('modal-search-subject').value = '';
+            }
+
+            renderAvailableSubjectsModal();
+            const modal = document.getElementById('modal-subjects');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeSubjectModal = function() {
+            const modal = document.getElementById('modal-subjects');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.renderAvailableSubjectsModal = function() {
+            const query = (document.getElementById('modal-search-subject').value || '').toLowerCase().trim();
+            const classFilter = document.getElementById('modal-filter-class').value;
+            const listEl = document.getElementById('modal-subjects-list');
+
+            const filtered = allSubjects.filter(s => {
+                if (classFilter !== 'ALL' && s.kelas !== classFilter) return false;
+                if (!query) return true;
+                return s.kod.toLowerCase().includes(query) ||
+                       s.nama.toLowerCase().includes(query) ||
+                       s.kelas.toLowerCase().includes(query) ||
+                       s.hari.toLowerCase().includes(query) ||
+                       (s.pensyarah || '').toLowerCase().includes(query);
+            }).sort((a, b) => a.kod.localeCompare(b.kod) || a.kelas.localeCompare(b.kelas));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-xs sm:text-sm text-slate-400 bg-white rounded-2xl border border-slate-200">
+                        Tiada subjek atau kelas yang sepadan ditemui.
+                    </div>
+                `;
+                return;
+            }
+
+            const activeSubjects = getActiveSubjectObjects();
+
+            listEl.innerHTML = filtered.map(sub => {
+                const isSelected = selectedSubjectIds.includes(sub.id);
+                const sameCodeOtherClass = !isSelected && activeSubjects.find(a => a.kod === sub.kod);
+                const isAsal = sub.kategori === 'asal' || sub.kelas === 'DIT2C';
+
+                let actionBtn = '';
+                if (isSelected) {
+                    actionBtn = `
+                        <button onclick="toggleSubjectSelection('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center gap-1.5 group">
+                            <span class="group-hover:hidden flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Dipilih</span>
+                            <span class="hidden group-hover:flex items-center gap-1"><i data-lucide="x" class="w-3.5 h-3.5"></i> Drop</span>
+                        </button>
+                    `;
+                } else if (sameCodeOtherClass) {
+                    actionBtn = `
+                        <button onclick="toggleSubjectSelection('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                            <span>Pindah ke ${escapeHtml(sub.kelas)}</span>
+                        </button>
+                    `;
+                } else {
+                    actionBtn = `
+                        <button onclick="toggleSubjectSelection('${sub.id}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Tambah</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border ${isSelected ? 'border-emerald-400 ring-2 ring-emerald-500/10' : 'border-slate-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(sub.kod)}</span>
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isAsal ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">
+                                    Kelas ${escapeHtml(sub.kelas)}
+                                </span>
+                                <h4 class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(sub.nama)}</h4>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-500">
+                                <strong>${escapeHtml(sub.hari)}</strong> (${escapeHtml(sub.masaMula)} - ${escapeHtml(sub.masaTamat)}) • Bilik: ${escapeHtml(sub.bilik)} ${sub.pensyarah && sub.pensyarah !== '-' ? `• ${escapeHtml(sub.pensyarah)}` : ''}
+                            </p>
+                        </div>
+                        <div class="shrink-0 self-end sm:self-center">
+                            ${actionBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        window.openDetailModal = function(subjectId) {
+            const sub = allSubjects.find(s => s.id === subjectId);
+            if (!sub) return;
+
+            document.getElementById('detail-kod').textContent = sub.kod;
+            document.getElementById('detail-kelas').textContent = `KELAS ${sub.kelas}`;
+            document.getElementById('detail-nama').textContent = sub.nama;
+            document.getElementById('detail-masa').textContent = `${sub.hari}, ${sub.masaMula} - ${sub.masaTamat}`;
+            document.getElementById('detail-bilik').textContent = sub.bilik || '-';
+            document.getElementById('detail-pensyarah').textContent = sub.pensyarah || '-';
+
+            document.getElementById('btn-detail-switch').onclick = () => {
+                closeDetailModal();
+                openSubjectModal('', sub.kod);
+            };
+            document.getElementById('btn-detail-drop').onclick = () => {
+                dropSubjectById(sub.id);
+            };
+
+            const modal = document.getElementById('modal-detail');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('modal-detail');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // ==========================================================
+        // 8. LOG KELUAR & UTILITI
+        // ==========================================================
+        window.handleLogout = function() {
+            localStorage.removeItem('jadual_student_session');
+            window.location.href = 'index.html';
+        };
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let style = 'bg-slate-900 border-slate-800 text-white';
+            let icon = 'check-circle';
+            if (type === 'error') {
+                style = 'bg-rose-50 border-rose-200 text-rose-900';
+                icon = 'alert-circle';
+            } else if (type === 'info') {
+                style = 'bg-blue-50 border-blue-200 text-blue-900';
+                icon = 'info';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium transition-all ${style}`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
