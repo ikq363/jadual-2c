@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - Sistem Pengurusan Jadual & Kelas DIT2C</title>
-
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
+    
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+    
+    <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -34,11 +37,29 @@
             }
         }
     </script>
+
+    <style>
+        /* CSS Grid 10 Baris (1 Header + 9 Slot Jam 08:00 - 17:00) & 6 Lajur (Masa + 5 Hari) */
+        .timetable-css-grid {
+            display: grid;
+            grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+            grid-template-rows: 36px repeat(9, minmax(52px, 1fr));
+        }
+
+        @media (min-width: 640px) {
+            .timetable-css-grid {
+                grid-template-columns: 96px repeat(5, minmax(0, 1fr));
+                grid-template-rows: 42px repeat(9, minmax(62px, 1fr));
+            }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
 
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+    <!-- Mobile Header -->
     <header class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
         <div class="flex items-center gap-2.5">
             <div class="bg-blue-600 p-2 rounded-lg">
@@ -54,11 +75,15 @@
         </button>
     </header>
 
+    <!-- Main Layout Wrapper -->
     <div class="flex min-h-screen">
 
+        <!-- Sidebar Backdrop (Mobile) -->
         <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
 
+        <!-- Sidebar Navigation -->
         <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl">
+            <!-- Brand Header -->
             <div class="p-6 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 rounded-xl shadow-lg shadow-blue-500/20">
@@ -77,9 +102,10 @@
                 </button>
             </div>
 
+            <!-- Navigation Links -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
                 <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Menu Utama</p>
-
+                
                 <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20">
                     <i class="ph ph-squares-four text-lg"></i>
                     <span>Ringkasan Sistem</span>
@@ -109,6 +135,7 @@
                 </button>
             </nav>
 
+            <!-- Database Connection Status Footer -->
             <div class="p-4 border-t border-slate-800 bg-slate-950/40">
                 <div class="flex items-center gap-3">
                     <div id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></div>
@@ -120,9 +147,12 @@
             </div>
         </aside>
 
+        <!-- Main Content Area -->
         <main class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
 
-            <!-- TAB 1: DASHBOARD -->
+            <!-- ========================================== -->
+            <!-- TAB 1: DASHBOARD / RINGKASAN               -->
+            <!-- ========================================== -->
             <section id="section-dashboard" class="tab-section space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -137,7 +167,9 @@
                     </div>
                 </div>
 
+                <!-- Stat Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- Total Pelajar -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <i class="ph-fill ph-users text-2xl"></i>
@@ -149,6 +181,7 @@
                         </div>
                     </div>
 
+                    <!-- Jadual Asal DIT2C -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                             <i class="ph-fill ph-check-circle text-2xl"></i>
@@ -160,6 +193,7 @@
                         </div>
                     </div>
 
+                    <!-- Jadual Custom -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                             <i class="ph-fill ph-sliders text-2xl"></i>
@@ -171,6 +205,7 @@
                         </div>
                     </div>
 
+                    <!-- Jumlah Slot Subjek -->
                     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
                         <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                             <i class="ph-fill ph-books text-2xl"></i>
@@ -183,7 +218,9 @@
                     </div>
                 </div>
 
+                <!-- Quick Overview Grid -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recent / Modified Students -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                             <div>
@@ -197,6 +234,7 @@
                         </div>
                     </div>
 
+                    <!-- Default DIT2C Timetable Summary -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
                             <div>
@@ -212,13 +250,16 @@
                 </div>
             </section>
 
-            <!-- TAB 2: SEMAK KELAS -->
+            <!-- ========================================== -->
+            <!-- TAB 2: SEMAK KELAS & SUBJEK (CORE FEATURE) -->
+            <!-- ========================================== -->
             <section id="section-semak-kelas" class="tab-section hidden space-y-6">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">Kenal Pasti Kelas Pelajar Mengikut Subjek</h2>
                     <p class="text-sm text-slate-500 mt-0.5">Pilih subjek dan kelas di bawah untuk mengetahui dengan tepat pelajar mana yang menghadiri kelas tersebut.</p>
                 </div>
 
+                <!-- Filter Bar -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">1. Pilih Subjek</label>
@@ -240,10 +281,15 @@
                     </div>
                 </div>
 
-                <div id="semak-kelas-results" class="space-y-6"></div>
+                <!-- Results Container -->
+                <div id="semak-kelas-results" class="space-y-6">
+                    <!-- Dynamic cards rendered here -->
+                </div>
             </section>
 
-            <!-- TAB 3: PAPARAN JADUAL SETIAP PELAJAR -->
+            <!-- ========================================== -->
+            <!-- TAB 3: PAPARAN JADUAL SETIAP PELAJAR       -->
+            <!-- ========================================== -->
             <section id="section-jadual-pelajar" class="tab-section hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -252,7 +298,9 @@
                     </div>
                 </div>
 
+                <!-- Interactive Grid Viewer Directly Inside Tab -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <!-- Top Selector Bar -->
                     <div class="p-4 sm:p-5 bg-slate-50/90 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="flex-1 max-w-xl">
                             <label for="select-inline-pelajar" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
@@ -263,11 +311,15 @@
                             </select>
                         </div>
 
-                        <div id="inline-pelajar-meta" class="flex flex-wrap items-center gap-2.5"></div>
+                        <div id="inline-pelajar-meta" class="flex flex-wrap items-center gap-2.5">
+                            <!-- Filled dynamically -->
+                        </div>
                     </div>
 
+                    <!-- Inline Detail Panel (Appears when clicking a timetable cell) -->
                     <div id="inline-subject-detail-panel" class="hidden p-4 sm:px-5 bg-blue-50/60 border-b border-blue-200"></div>
 
+                    <!-- Timetable Header Info -->
                     <div class="px-4 sm:px-5 py-2.5 bg-white border-b border-slate-100 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <i class="ph-fill ph-grid-four text-blue-600 text-base"></i>
@@ -276,46 +328,13 @@
                         <span class="text-[10px] sm:text-xs text-slate-500">Klik mana-mana petak subjek untuk butiran kelas & bilik</span>
                     </div>
 
-                    <!-- TABLE GRID (fit into page) -->
-                    <div class="w-full">
-                        <table class="w-full table-fixed border-collapse select-none">
-                            <thead>
-                                <tr class="bg-slate-900 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-                                    <th class="w-[13%] sm:w-[11%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
-                                        <span class="sm:hidden">MASA</span>
-                                        <span class="hidden sm:inline">WAKTU</span>
-                                    </th>
-                                    <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
-                                        <span class="sm:hidden">ISN</span>
-                                        <span class="hidden sm:inline">ISNIN</span>
-                                    </th>
-                                    <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
-                                        <span class="sm:hidden">SEL</span>
-                                        <span class="hidden sm:inline">SELASA</span>
-                                    </th>
-                                    <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
-                                        <span class="sm:hidden">RAB</span>
-                                        <span class="hidden sm:inline">RABU</span>
-                                    </th>
-                                    <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">
-                                        <span class="sm:hidden">KHA</span>
-                                        <span class="hidden sm:inline">KHAMIS</span>
-                                    </th>
-                                    <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center">
-                                        <span class="sm:hidden">JUM</span>
-                                        <span class="hidden sm:inline">JUMAAT</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody id="inline-timetable-body" class="divide-y divide-slate-200 text-[10px] sm:text-xs">
-                                <tr>
-                                    <td colspan="6" class="p-8 text-center text-sm text-slate-400">Sila pilih pelajar untuk melihat jadual.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- Proper Row & Column CSS Grid (8:00 AM - 5:00 PM) -->
+                    <div id="inline-timetable-grid" class="timetable-css-grid w-full bg-white select-none">
+                        <!-- Rendered via buildStudentGridHtml() -->
                     </div>
                 </div>
 
+                <!-- Search & Status Filter for Student Cards -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-1">
                         <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
@@ -329,10 +348,15 @@
                     </select>
                 </div>
 
-                <div id="jadual-pelajar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                <!-- Student Timetable Cards Grid -->
+                <div id="jadual-pelajar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <!-- Dynamic student schedule cards -->
+                </div>
             </section>
 
-            <!-- TAB 4: URUS SUBJEK -->
+            <!-- ========================================== -->
+            <!-- TAB 4: URUS SUBJEK & KELAS                 -->
+            <!-- ========================================== -->
             <section id="section-urus-subjek" class="tab-section hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -341,6 +365,7 @@
                     </div>
                 </div>
 
+                <!-- Add / Edit Subject Form -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 id="subjek-form-title" class="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -419,7 +444,9 @@
                     </form>
                 </div>
 
+                <!-- Two-Column Lists: Jadual Asal DIT2C vs Kelas Lain -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <!-- Column 1: Jadual Asal DIT2C -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
                             <div class="flex items-center gap-2.5">
@@ -436,6 +463,7 @@
                         </div>
                     </div>
 
+                    <!-- Column 2: Kelas Lain -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-5 bg-amber-50/70 border-b border-amber-100 flex items-center justify-between">
                             <div class="flex items-center gap-2.5">
@@ -454,7 +482,9 @@
                 </div>
             </section>
 
-            <!-- TAB 5: URUS PELAJAR -->
+            <!-- ========================================== -->
+            <!-- TAB 5: URUS PENGGUNA (PELAJAR)             -->
+            <!-- ========================================== -->
             <section id="section-urus-pelajar" class="tab-section hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -463,6 +493,7 @@
                     </div>
                 </div>
 
+                <!-- Add / Edit Student Form -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 id="pelajar-form-title" class="font-bold text-lg text-slate-900 flex items-center gap-2">
@@ -496,6 +527,7 @@
                     </form>
                 </div>
 
+                <!-- Student List Table -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                     <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="relative flex-1 max-w-md">
@@ -529,9 +561,12 @@
         </main>
     </div>
 
-    <!-- MODAL JADUAL PENUH -->
+    <!-- ========================================== -->
+    <!-- MODAL 1: PAPARAN JADUAL PENUH PELAJAR      -->
+    <!-- ========================================== -->
     <div id="modal-jadual" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
@@ -545,8 +580,12 @@
                 </button>
             </div>
 
-            <div id="modal-jadual-content" class="p-3 sm:p-6 overflow-y-auto space-y-5 flex-1"></div>
+            <!-- Modal Body -->
+            <div id="modal-jadual-content" class="p-3 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- Dynamic CSS grid timetable, detail panel & summary list -->
+            </div>
 
+            <!-- Modal Footer -->
             <div class="p-3.5 sm:p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
                 <button onclick="closeJadualModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium transition">
                     Tutup Paparan
@@ -555,7 +594,9 @@
         </div>
     </div>
 
-    <!-- MODAL CONFIRM -->
+    <!-- ========================================== -->
+    <!-- MODAL 2: PENGESAHAN PADAM (DELETE CONFIRM) -->
+    <!-- ========================================== -->
     <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
@@ -576,6 +617,9 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT & FIREBASE FIRESTORE LOGIC      -->
+    <!-- ========================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { 
@@ -583,6 +627,7 @@
             onSnapshot, serverTimestamp 
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+        // Konfigurasi Firebase Anda
         const firebaseConfig = {
             apiKey: "AIzaSyCC_YDsbMo1kFZb87Go4NuVKqUYkT_B210",
             authDomain: "jadual-dit2c.firebaseapp.com",
@@ -593,18 +638,21 @@
             measurementId: "G-0W0XK6TXGY"
         };
 
+        // Inisialisasi Firebase & Firestore
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        // State Global Aplikasi
         let state = {
-            pelajar: [],
-            subjek: [],
-            jadualPelajar: {}
+            pelajar: [],       // Koleksi: 'pelajar'
+            subjek: [],        // Koleksi: 'subjek'
+            jadualPelajar: {}  // Koleksi: 'jadual_pelajar' (keyed by matriks / doc id)
         };
 
         const HARI_ORDER = { 'Isnin': 1, 'Selasa': 2, 'Rabu': 3, 'Khamis': 4, 'Jumaat': 5, 'Sabtu': 6, 'Ahad': 7 };
         const GRID_DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
-        const GRID_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+        const GRID_DAY_SHORT = { 'Isnin': 'ISN', 'Selasa': 'SEL', 'Rabu': 'RAB', 'Khamis': 'KHA', 'Jumaat': 'JUM' };
+        const GRID_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16]; // 08:00-09:00 hingga 16:00-17:00
 
         const GRID_COLOR_PALETTES = [
             { bg: 'bg-blue-100', border: 'border-blue-500', text: 'text-blue-950', badge: 'bg-blue-600 text-white' },
@@ -622,9 +670,10 @@
         let selectedInlinePelajarId = "";
 
         // ==========================================================
-        // 1. REAL-TIME LISTENERS
+        // 1. PENDENGAR MASA NYATA FIRESTORE (REAL-TIME LISTENERS)
         // ==========================================================
         function initRealtimeListeners() {
+            // 1. Koleksi 'pelajar'
             onSnapshot(collection(db, "pelajar"), (snapshot) => {
                 state.pelajar = snapshot.docs.map(docSnap => {
                     const d = docSnap.data();
@@ -645,6 +694,7 @@
                 updateConnectionStatus(false, error.message);
             });
 
+            // 2. Koleksi 'subjek'
             onSnapshot(collection(db, "subjek"), (snapshot) => {
                 state.subjek = snapshot.docs.map(docSnap => {
                     const d = docSnap.data();
@@ -675,6 +725,7 @@
                 updateConnectionStatus(false, error.message);
             });
 
+            // 3. Koleksi 'jadual_pelajar'
             onSnapshot(collection(db, "jadual_pelajar"), (snapshot) => {
                 const map = {};
                 snapshot.docs.forEach(docSnap => {
@@ -731,14 +782,26 @@
             return GRID_COLOR_PALETTES[Math.abs(hash) % GRID_COLOR_PALETTES.length];
         }
 
+        function resolveSumberLabel(cls) {
+            const kelas = (cls.kelas || '').toUpperCase();
+            if (cls.ditambahOleh) {
+                return `Input Sendiri (${cls.ditambahOleh})`;
+            }
+            if (cls.jenis === 'asal' || kelas === 'DIT2C' || cls.tagType === 'asal') {
+                return 'Asal DIT2C';
+            }
+            return 'Pilihan / Custom';
+        }
+
         // ==========================================
-        // 2. RESOLVE JADUAL PELAJAR
+        // 2. LOGIK PENGIRAAN JADUAL AKTIF PELAJAR
         // ==========================================
         function getStudentResolvedSchedule(pelajar) {
             const matriksKey = (pelajar.noMatriks || pelajar.id || '').toUpperCase();
             const rekodJadual = state.jadualPelajar[matriksKey] || null;
             const subjekAsalList = state.subjek.filter(s => s.jenis === 'asal');
 
+            // Sokongan fallback jika data disimpan terus pada dokumen koleksi 'pelajar'
             if (!rekodJadual) {
                 if (pelajar.jenisJadual === 'asal') {
                     return {
@@ -776,6 +839,7 @@
                 };
             }
 
+            // Jika pelajar pilih 'kosong'
             if (rekodJadual.mod === 'kosong') {
                 return {
                     status: 'BELUM',
@@ -785,6 +849,7 @@
                 };
             }
 
+            // Jika pelajar pilih 'asal' (Jadual Asal DIT2C tanpa ubah suai)
             if (rekodJadual.mod === 'asal' || (rekodJadual.gunaJadualAsal === true && (!rekodJadual.perubahan || rekodJadual.perubahan.length === 0))) {
                 const sourceList = (Array.isArray(rekodJadual.senaraiSubjek) && rekodJadual.senaraiSubjek.length > 0)
                     ? rekodJadual.senaraiSubjek
@@ -811,6 +876,7 @@
                 };
             }
 
+            // Jika pelajar mempunyai jadual custom (Tambah / Pindah / Drop)
             let finalClasses = [];
             let changesLog = [];
 
@@ -904,77 +970,7 @@
         }
 
         // ==========================================
-        // 3. TABLE GRID BUILDER (fit into page)
-        // ==========================================
-        function buildStudentGridHtml(classes) {
-            const skipMap = {};
-            GRID_DAYS.forEach(d => skipMap[d] = new Set());
-            let rowsHtml = '';
-
-            GRID_HOURS.forEach(hour => {
-                const nextHour = hour + 1;
-                const desktopTimeLabel = `${String(hour).padStart(2,'0')}:00 - ${String(nextHour).padStart(2,'0')}:00`;
-
-                rowsHtml += `<tr class="h-12 sm:h-16">`;
-                rowsHtml += `
-                    <td class="bg-slate-50 border-r border-slate-200 text-center align-middle px-0.5 sm:px-2 font-mono font-bold text-slate-600 text-[9px] sm:text-xs">
-                        <span class="sm:hidden block leading-tight">${hour}:00<br><span class="text-slate-400 font-normal">${nextHour}:00</span></span>
-                        <span class="hidden sm:inline">${desktopTimeLabel}</span>
-                    </td>
-                `;
-
-                GRID_DAYS.forEach(day => {
-                    if (skipMap[day].has(hour)) return;
-
-                    const starting = classes.filter(c => {
-                        if ((c.hari || '').trim() !== day) return false;
-                        return parseHourValue(c.masaMula) === hour;
-                    });
-
-                    if (starting.length === 0) {
-                        rowsHtml += `<td class="border-r last:border-r-0 border-slate-100"></td>`;
-                    } else {
-                        const primary = starting[0];
-                        const startH = parseHourValue(primary.masaMula);
-                        const endH = Math.min(17, Math.max(startH + 1, parseHourValue(primary.masaTamat)));
-                        const span = Math.max(1, endH - startH);
-                        for (let h = startH + 1; h < startH + span; h++) skipMap[day].add(h);
-
-                        rowsHtml += `
-                            <td rowspan="${span}" class="border-r last:border-r-0 border-slate-200 p-0.5 sm:p-1 align-stretch">
-                                <div class="h-full flex flex-col gap-0.5">
-                                    ${starting.map(sub => {
-                                        const c = getSubjectGridColor(sub.kodSubjek || sub.kod || '');
-                                        return `
-                                            <button type="button" data-subject='${escapeAttr(JSON.stringify(sub))}' onclick="handleGridClick(this)" class="w-full h-full flex-1 rounded-lg sm:rounded-xl border-l-2 sm:border-l-4 ${c.bg} ${c.border} ${c.text} p-1 sm:p-2 text-left flex flex-col justify-between hover:brightness-95 active:scale-[0.98] transition overflow-hidden shadow-xs">
-                                                <div class="w-full">
-                                                    <div class="flex items-center justify-between gap-0.5">
-                                                        <span class="font-mono font-extrabold text-[8px] sm:text-[11px] leading-tight truncate">${escapeHtml(sub.kodSubjek || '')}</span>
-                                                        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${c.badge}">${escapeHtml(sub.kelas || '')}</span>
-                                                    </div>
-                                                    <p class="font-semibold text-[8px] sm:text-xs leading-tight line-clamp-2 mt-0.5">${escapeHtml(sub.namaSubjek || '')}</p>
-                                                </div>
-                                                <div class="w-full mt-1 flex items-center justify-between gap-0.5 text-[7px] sm:text-[10px] font-bold opacity-85">
-                                                    <span class="truncate">${escapeHtml(sub.kelas || '')}</span>
-                                                    <span class="hidden sm:inline truncate">${escapeHtml(sub.bilik || '')}</span>
-                                                </div>
-                                            </button>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </td>
-                        `;
-                    }
-                });
-
-                rowsHtml += `</tr>`;
-            });
-
-            return rowsHtml;
-        }
-
-        // ==========================================
-        // 4. REFRESH ALL UI
+        // 3. KEMASKINI SEMUA PAPARAN UI
         // ==========================================
         function refreshAllUI() {
             renderDashboard();
@@ -1014,66 +1010,75 @@
 
             const customListEl = document.getElementById('dashboard-custom-list');
             if (customStudents.length === 0) {
-                customListEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tiada pelajar membuat ubah suai jadual.</div>`;
+                customListEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tiada pelajar membuat ubah suai jadual buat masa ini.</div>`;
             } else {
-                customListEl.innerHTML = customStudents.slice(0, 10).map(({ pelajar, resolved }) => `
-                    <div class="p-4 hover:bg-slate-50/80 transition flex items-center justify-between gap-3">
+                customListEl.innerHTML = customStudents.map(({ pelajar, resolved }) => `
+                    <div class="p-4 hover:bg-slate-50 transition flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(pelajar.nama)}</p>
                             <p class="text-xs text-slate-500 font-mono">${escapeHtml(pelajar.noMatriks)}</p>
                         </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-xs font-bold text-amber-600">${resolved.classes.length} subjek</p>
-                            <p class="text-[10px] text-slate-400">Custom</p>
-                        </div>
+                        <button onclick="openJadualModal('${pelajar.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">
+                            Lihat Jadual (${resolved.classes.length} Subjek)
+                        </button>
                     </div>
                 `).join('');
             }
 
-            const defaultListEl = document.getElementById('dashboard-default-subjects');
+            const defaultSubEl = document.getElementById('dashboard-default-subjects');
             if (subjekAsal.length === 0) {
-                defaultListEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Tiada subjek asal direkodkan.</div>`;
+                defaultSubEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Belum ada subjek ditetapkan untuk Jadual Asal DIT2C.</div>`;
             } else {
-                defaultListEl.innerHTML = subjekAsal.map(s => `
-                    <div class="p-4 hover:bg-slate-50/80 transition flex items-center justify-between gap-3">
-                        <div class="min-w-0">
+                defaultSubEl.innerHTML = subjekAsal.map(s => `
+                    <div class="p-3.5 px-5 flex items-center justify-between gap-3">
+                        <div>
                             <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(s.kodSubjek)}</span>
-                                <p class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(s.namaSubjek)}</p>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">${escapeHtml(s.kodSubjek)}</span>
+                                <span class="font-semibold text-sm text-slate-800">${escapeHtml(s.namaSubjek)}</span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.hari)} • ${escapeHtml(s.masaMula)} - ${escapeHtml(s.masaTamat)}</p>
+                            <p class="text-xs text-slate-500 mt-1">${escapeHtml(s.hari)} • ${escapeHtml(s.masaMula)} - ${escapeHtml(s.masaTamat)} ${s.bilik ? `• Bilik: ${escapeHtml(s.bilik)}` : ''}</p>
                         </div>
-                        <span class="text-xs font-bold text-emerald-600 shrink-0">${escapeHtml(s.kelas)}</span>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${escapeHtml(s.kelas)}</span>
                     </div>
                 `).join('');
             }
         }
 
-        // --- TAB 2: SEMAK KELAS ---
+        // --- TAB 2: SEMAK KELAS & SUBJEK ---
         function populateSemakFilters() {
             const subjekSelect = document.getElementById('filter-semak-subjek');
-            if (!subjekSelect) return;
-            const currentVal = subjekSelect.value;
-            const uniqueSubjects = [];
-            const seen = new Set();
+            const kelasSelect = document.getElementById('filter-semak-kelas');
+            const currentSubjek = subjekSelect.value;
+            const currentKelas = kelasSelect.value;
+
+            const uniqueSubjekMap = new Map();
             state.subjek.forEach(s => {
-                const key = `${s.kodSubjek}|${s.namaSubjek}`;
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    uniqueSubjects.push({ kod: s.kodSubjek, nama: s.namaSubjek });
+                const kod = (s.kodSubjek || '').toUpperCase();
+                if (kod && !uniqueSubjekMap.has(kod)) {
+                    uniqueSubjekMap.set(kod, s.namaSubjek);
                 }
             });
-            uniqueSubjects.sort((a, b) => a.kod.localeCompare(b.kod));
-            subjekSelect.innerHTML = `<option value="">-- Semua Subjek --</option>` +
-                uniqueSubjects.map(s => `<option value="${escapeAttr(s.kod)}">${escapeHtml(s.kod)} - ${escapeHtml(s.nama)}</option>`).join('');
-            if (uniqueSubjects.some(s => s.kod === currentVal)) subjekSelect.value = currentVal;
 
-            const kelasSelect = document.getElementById('filter-semak-kelas');
-            const currentKelasVal = kelasSelect.value;
-            const uniqueClasses = [...new Set(state.subjek.map(s => s.kelas).filter(Boolean))].sort();
-            kelasSelect.innerHTML = `<option value="">-- Semua Kelas --</option>` +
-                uniqueClasses.map(c => `<option value="${escapeAttr(c)}">Kelas ${escapeHtml(c)}</option>`).join('');
-            if (uniqueClasses.includes(currentKelasVal)) kelasSelect.value = currentKelasVal;
+            subjekSelect.innerHTML = `<option value="">-- Semua Subjek --</option>` + 
+                Array.from(uniqueSubjekMap.entries()).map(([kod, nama]) => 
+                    `<option value="${escapeHtml(kod)}">${escapeHtml(kod)} - ${escapeHtml(nama)}</option>`
+                ).join('');
+            subjekSelect.value = currentSubjek;
+
+            const uniqueKelas = new Set();
+            state.subjek.forEach(s => {
+                if (!currentSubjek || (s.kodSubjek || '').toUpperCase() === currentSubjek) {
+                    if (s.kelas) uniqueKelas.add(s.kelas.toUpperCase());
+                }
+            });
+
+            kelasSelect.innerHTML = `<option value="">-- Semua Kelas --</option>` + 
+                Array.from(uniqueKelas).sort().map(k => 
+                    `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`
+                ).join('');
+            if (uniqueKelas.has(currentKelas)) {
+                kelasSelect.value = currentKelas;
+            }
         }
 
         window.onFilterSubjekChange = function() {
@@ -1083,295 +1088,851 @@
 
         window.resetSemakFilter = function() {
             document.getElementById('filter-semak-subjek').value = '';
+            populateSemakFilters();
             document.getElementById('filter-semak-kelas').value = '';
             renderSemakKelasResults();
         };
 
-        function renderSemakKelasResults() {
-            const container = document.getElementById('semak-kelas-results');
-            if (!container) return;
+        window.renderSemakKelasResults = function() {
             const selectedKod = document.getElementById('filter-semak-subjek').value;
             const selectedKelas = document.getElementById('filter-semak-kelas').value;
+            const container = document.getElementById('semak-kelas-results');
 
-            const matchingSubjects = state.subjek.filter(s => {
-                if (selectedKod && s.kodSubjek !== selectedKod) return false;
-                if (selectedKelas && s.kelas !== selectedKelas) return false;
-                return true;
+            const groupMap = new Map();
+
+            state.subjek.forEach(s => {
+                const kod = (s.kodSubjek || '').toUpperCase();
+                const kelas = (s.kelas || '').toUpperCase();
+                if (selectedKod && kod !== selectedKod) return;
+                if (selectedKelas && kelas !== selectedKelas) return;
+
+                const key = `${kod}__${kelas}`;
+                if (!groupMap.has(key)) {
+                    groupMap.set(key, {
+                        kodSubjek: kod,
+                        namaSubjek: s.namaSubjek,
+                        kelas: kelas,
+                        hari: s.hari,
+                        masa: `${s.masaMula} - ${s.masaTamat}`,
+                        bilik: s.bilik || '-',
+                        jenis: s.jenis,
+                        students: []
+                    });
+                }
             });
 
-            if (matchingSubjects.length === 0) {
-                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-sm text-slate-400">Tiada subjek sepadan dengan penapis anda.</div>`;
-                return;
-            }
+            state.pelajar.forEach(pelajar => {
+                const resolved = getStudentResolvedSchedule(pelajar);
+                resolved.classes.forEach(cls => {
+                    const kod = (cls.kodSubjek || '').toUpperCase();
+                    const kelas = (cls.kelas || '').toUpperCase();
 
-            const grouped = {};
-            matchingSubjects.forEach(s => {
-                const key = `${s.kodSubjek}|${s.kelas}`;
-                if (!grouped[key]) grouped[key] = { subject: s, students: [] };
-            });
+                    if (selectedKod && kod !== selectedKod) return;
+                    if (selectedKelas && kelas !== selectedKelas) return;
 
-            state.pelajar.forEach(p => {
-                const resolved = getStudentResolvedSchedule(p);
-                resolved.classes.forEach(c => {
-                    const key = `${c.kodSubjek}|${c.kelas}`;
-                    if (grouped[key]) {
-                        if (!grouped[key].students.find(st => st.noMatriks === p.noMatriks)) {
-                            grouped[key].students.push(p);
-                        }
+                    const key = `${kod}__${kelas}`;
+                    if (!groupMap.has(key)) {
+                        groupMap.set(key, {
+                            kodSubjek: kod,
+                            namaSubjek: cls.namaSubjek || kod,
+                            kelas: kelas,
+                            hari: cls.hari || '-',
+                            masa: `${cls.masaMula || ''} - ${cls.masaTamat || ''}`,
+                            bilik: cls.bilik || '-',
+                            jenis: kelas === 'DIT2C' ? 'asal' : 'lain',
+                            students: []
+                        });
                     }
+                    groupMap.get(key).students.push({
+                        pelajar,
+                        statusTag: cls.statusTag,
+                        tagType: cls.tagType
+                    });
                 });
             });
 
-            container.innerHTML = Object.values(grouped).map(({ subject, students }) => `
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-wrap">
-                        <div class="flex items-center gap-2.5">
-                            <span class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-white">${escapeHtml(subject.kodSubjek)}</span>
+            if (groupMap.size === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center">
+                        <i class="ph ph-folder-open text-4xl text-slate-300 mb-2"></i>
+                        <p class="text-slate-600 font-medium">Tiada rekod subjek atau kelas ditemui untuk tapisan ini.</p>
+                        <p class="text-xs text-slate-400 mt-1">Sila pastikan subjek telah ditambah di menu "Urus Subjek & Kelas".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = Array.from(groupMap.values()).map(group => {
+                const isAsal = group.jenis === 'asal';
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isAsal ? 'bg-slate-50/80' : 'bg-amber-50/40'}">
                             <div>
-                                <h3 class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(subject.namaSubjek)}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtml(subject.hari)} • ${escapeHtml(subject.masaMula)} - ${escapeHtml(subject.masaTamat)} • ${escapeHtml(subject.bilik || '-')}</p>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">${escapeHtml(group.kodSubjek)}</span>
+                                    <h3 class="font-bold text-base text-slate-900">${escapeHtml(group.namaSubjek)}</h3>
+                                    <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${isAsal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                        KELAS: ${escapeHtml(group.kelas)}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-3 flex-wrap">
+                                    <span><i class="ph ph-calendar-blank mr-1"></i>${escapeHtml(group.hari)}</span>
+                                    <span><i class="ph ph-clock mr-1"></i>${escapeHtml(group.masa)}</span>
+                                    <span><i class="ph ph-map-pin mr-1"></i>Bilik: ${escapeHtml(group.bilik)}</span>
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right">
+                                    <span class="text-2xl font-extrabold text-slate-900">${group.students.length}</span>
+                                    <span class="text-xs font-medium text-slate-500 block">Pelajar Masuk</span>
+                                </div>
                             </div>
                         </div>
-                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Kelas ${escapeHtml(subject.kelas)}</span>
-                    </div>
-                    <div class="p-4">
-                        <p class="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Pelajar (${students.length}):</p>
-                        ${students.length === 0
-                            ? `<p class="text-sm text-slate-400">Tiada pelajar dalam kelas ini.</p>`
-                            : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                ${students.map(p => `
-                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                                        <div class="min-w-0">
-                                            <p class="text-sm font-medium text-slate-900 truncate">${escapeHtml(p.nama)}</p>
-                                            <p class="text-xs text-slate-500 font-mono">${escapeHtml(p.noMatriks)}</p>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>`
-                        }
-                    </div>
-                </div>
-            `).join('');
-        }
 
-        // --- TAB 3: JADUAL PELAJAR ---
+                        ${group.students.length === 0 ? `
+                            <div class="p-6 text-center text-xs text-slate-400">
+                                Tiada pelajar direkodkan masuk ke kelas ${escapeHtml(group.kelas)} untuk subjek ini.
+                            </div>
+                        ` : `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50/60 border-b border-slate-100 text-[11px] font-bold uppercase text-slate-400">
+                                            <th class="py-2.5 px-5 w-12">Bil</th>
+                                            <th class="py-2.5 px-4">Nama Penuh Pelajar</th>
+                                            <th class="py-2.5 px-4">No. Matriks</th>
+                                            <th class="py-2.5 px-4">Status Kemasukan</th>
+                                            <th class="py-2.5 px-5 text-right">Jadual</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-sm">
+                                        ${group.students.map((st, idx) => {
+                                            let badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                                            if (st.tagType === 'pindah') badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+                                            if (st.tagType === 'tambah') badgeClass = "bg-blue-50 text-blue-700 border-blue-200";
+
+                                            return `
+                                                <tr class="hover:bg-slate-50/80 transition">
+                                                    <td class="py-3 px-5 text-slate-400 text-xs">${idx + 1}</td>
+                                                    <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(st.pelajar.nama)}</td>
+                                                    <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHtml(st.pelajar.noMatriks)}</td>
+                                                    <td class="py-3 px-4">
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                                                            ${escapeHtml(st.statusTag)}
+                                                        </span>
+                                                    </td>
+                                                    <td class="py-3 px-5 text-right">
+                                                        <button onclick="openJadualModal('${st.pelajar.id}')" class="text-xs font-semibold text-blue-600 hover:underline">
+                                                            Lihat Penuh
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // --- TAB 3: PAPARAN JADUAL SETIAP PELAJAR (INLINE GRID + CARDS) ---
         function populateInlinePelajarDropdown() {
             const select = document.getElementById('select-inline-pelajar');
             if (!select) return;
-            const currentVal = select.value || selectedInlinePelajarId;
-            select.innerHTML = `<option value="">-- Pilih Pelajar --</option>` +
-                state.pelajar.map(p => `<option value="${escapeAttr(p.noMatriks)}">${escapeHtml(p.nama)} (${escapeHtml(p.noMatriks)})</option>`).join('');
-            if (state.pelajar.some(p => p.noMatriks === currentVal)) {
-                select.value = currentVal;
-                selectedInlinePelajarId = currentVal;
+
+            if (state.pelajar.length === 0) {
+                select.innerHTML = `<option value="">-- Tiada Pelajar Berdaftar --</option>`;
+                selectedInlinePelajarId = "";
+                return;
             }
+
+            if (!selectedInlinePelajarId || !state.pelajar.some(p => p.id === selectedInlinePelajarId)) {
+                selectedInlinePelajarId = state.pelajar[0].id;
+            }
+
+            select.innerHTML = state.pelajar.map(p => {
+                const resolved = getStudentResolvedSchedule(p);
+                const statusTxt = resolved.status === 'ASAL' ? 'Asal DIT2C' : (resolved.status === 'CUSTOM' ? 'Custom' : 'Belum Isi');
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} (${escapeHtml(p.noMatriks)}) — [${statusTxt}]</option>`;
+            }).join('');
+
+            select.value = selectedInlinePelajarId;
         }
 
         window.onInlinePelajarSelectChange = function() {
-            const select = document.getElementById('select-inline-pelajar');
-            selectedInlinePelajarId = select.value;
+            selectedInlinePelajarId = document.getElementById('select-inline-pelajar').value;
+            document.getElementById('inline-subject-detail-panel').classList.add('hidden');
             renderInlineStudentTimetable();
         };
 
+        window.selectPelajarForInlineGrid = function(pelajarId) {
+            selectedInlinePelajarId = pelajarId;
+            const select = document.getElementById('select-inline-pelajar');
+            if (select) select.value = pelajarId;
+            document.getElementById('inline-subject-detail-panel').classList.add('hidden');
+            renderInlineStudentTimetable();
+            document.getElementById('inline-timetable-grid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
         function renderInlineStudentTimetable() {
-            const tbody = document.getElementById('inline-timetable-body');
-            const meta = document.getElementById('inline-pelajar-meta');
-            if (!tbody) return;
+            const gridEl = document.getElementById('inline-timetable-grid');
+            const metaEl = document.getElementById('inline-pelajar-meta');
+            if (!gridEl || !metaEl) return;
 
-            const detailPanel = document.getElementById('inline-subject-detail-panel');
-            detailPanel.classList.add('hidden');
-            detailPanel.innerHTML = '';
-
-            if (!selectedInlinePelajarId) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-slate-400">Sila pilih pelajar untuk melihat jadual.</td></tr>`;
-                if (meta) meta.innerHTML = '';
-                currentInlineClasses = [];
-                return;
-            }
-            const pelajar = state.pelajar.find(p => (p.noMatriks || p.id) === selectedInlinePelajarId);
+            const pelajar = state.pelajar.find(p => p.id === selectedInlinePelajarId);
             if (!pelajar) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-slate-400">Pelajar tidak ditemui.</td></tr>`;
-                if (meta) meta.innerHTML = '';
                 currentInlineClasses = [];
+                metaEl.innerHTML = '';
+                gridEl.innerHTML = buildStudentGridHtml([], 'inline');
                 return;
             }
+
             const resolved = getStudentResolvedSchedule(pelajar);
             currentInlineClasses = resolved.classes;
 
-            if (meta) {
-                const badgeColor = resolved.status === 'ASAL' ? 'bg-emerald-100 text-emerald-700'
-                    : resolved.status === 'CUSTOM' ? 'bg-amber-100 text-amber-700'
-                    : 'bg-slate-100 text-slate-600';
-                meta.innerHTML = `
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${escapeHtml(resolved.label)}</span>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${resolved.classes.length} Subjek</span>
-                `;
+            let badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Belum Tetapkan Jadual</span>`;
+            if (resolved.status === 'ASAL') {
+                badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Jadual Asal DIT2C</span>`;
+            } else if (resolved.status === 'CUSTOM') {
+                badgeHtml = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Jadual Custom (Ubah Suai)</span>`;
             }
 
-            tbody.innerHTML = resolved.classes.length === 0
-                ? `<tr><td colspan="6" class="p-8 text-center text-sm text-slate-400">Pelajar ini belum menetapkan sebarang jadual.</td></tr>`
-                : buildStudentGridHtml(resolved.classes);
+            metaEl.innerHTML = `
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">${escapeHtml(pelajar.noMatriks)}</span>
+                ${badgeHtml}
+                <span class="text-xs font-semibold text-slate-600">${resolved.classes.length} Slot Subjek</span>
+            `;
+
+            gridEl.innerHTML = buildStudentGridHtml(resolved.classes, 'inline');
         }
 
-        window.handleGridClick = function(btnEl) {
-            try {
-                const data = JSON.parse(btnEl.getAttribute('data-subject'));
-                showInlineSubjectDetail(data);
-            } catch (e) {
-                console.error(e);
-            }
-        };
-
-        window.showInlineSubjectDetail = function(sub) {
-            const panel = document.getElementById('inline-subject-detail-panel');
-            if (!panel) return;
-            panel.classList.remove('hidden');
-            panel.innerHTML = `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-blue-600 text-white">${escapeHtml(sub.kodSubjek || sub.kod || '')}</span>
-                        <span class="font-extrabold text-xs px-2.5 py-0.5 rounded-full bg-slate-900 text-white">KELAS ${escapeHtml(sub.kelas || '')}</span>
-                        <h4 class="font-bold text-sm text-slate-900">${escapeHtml(sub.namaSubjek || sub.nama || '')}</h4>
-                    </div>
-                    <div class="text-xs text-slate-600 flex items-center gap-3 flex-wrap">
-                        <span><strong>${escapeHtml(sub.hari || '')}</strong> • ${escapeHtml(sub.masaMula || '')} - ${escapeHtml(sub.masaTamat || '')}</span>
-                        <span>Bilik: <strong>${escapeHtml(sub.bilik || '-')}</strong></span>
-                        ${sub.pensyarah ? `<span>Pensyarah: ${escapeHtml(sub.pensyarah)}</span>` : ''}
-                    </div>
-                    <button onclick="document.getElementById('inline-subject-detail-panel').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 self-start sm:self-center">
-                        <i class="ph ph-x text-lg"></i>
-                    </button>
-                </div>
-            `;
-        };
-
-        function renderJadualPelajarList() {
-            const grid = document.getElementById('jadual-pelajar-grid');
-            if (!grid) return;
-            const query = (document.getElementById('search-jadual-pelajar').value || '').toLowerCase().trim();
+        window.renderJadualPelajarList = function() {
+            const search = (document.getElementById('search-jadual-pelajar').value || '').toLowerCase();
             const statusFilter = document.getElementById('filter-status-jadual').value;
+            const grid = document.getElementById('jadual-pelajar-grid');
 
-            let filtered = state.pelajar.filter(p => {
-                const matchQuery = !query ||
-                    p.nama.toLowerCase().includes(query) ||
-                    p.noMatriks.toLowerCase().includes(query);
-                if (!matchQuery) return false;
-
+            const filtered = state.pelajar.filter(p => {
+                const matchText = (p.nama || '').toLowerCase().includes(search) || (p.noMatriks || '').toLowerCase().includes(search);
+                if (!matchText) return false;
                 if (statusFilter === 'ALL') return true;
                 const resolved = getStudentResolvedSchedule(p);
-                if (statusFilter === 'ASAL') return resolved.status === 'ASAL';
-                if (statusFilter === 'CUSTOM') return resolved.status === 'CUSTOM';
-                if (statusFilter === 'BELUM') return resolved.status === 'BELUM';
-                return true;
+                return resolved.status === statusFilter;
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-sm text-slate-400">Tiada pelajar sepadan dengan carian.</div>`;
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">
+                        Tiada pelajar ditemui untuk carian atau tapisan ini.
+                    </div>
+                `;
                 return;
             }
 
             grid.innerHTML = filtered.map(p => {
                 const resolved = getStudentResolvedSchedule(p);
-                const badgeColor = resolved.status === 'ASAL' ? 'bg-emerald-100 text-emerald-700'
-                    : resolved.status === 'CUSTOM' ? 'bg-amber-100 text-amber-700'
-                    : 'bg-slate-100 text-slate-600';
+                let badgeHtml = '';
+                if (resolved.status === 'ASAL') {
+                    badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Jadual Asal DIT2C</span>`;
+                } else if (resolved.status === 'CUSTOM') {
+                    badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Jadual Custom</span>`;
+                } else {
+                    badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Belum Isi Jadual</span>`;
+                }
+
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
-                        <div class="p-4 border-b border-slate-100">
+                    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div>
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <h4 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.nama)}</h4>
-                                    <p class="text-xs text-slate-500 font-mono">${escapeHtml(p.noMatriks)}</p>
-                                </div>
-                                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHtml(resolved.label)}</span>
+                                <span class="font-mono text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">${escapeHtml(p.noMatriks)}</span>
+                                ${badgeHtml}
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base mt-3 line-clamp-1" title="${escapeHtml(p.nama)}">${escapeHtml(p.nama)}</h3>
+                            
+                            <div class="mt-3 space-y-1.5">
+                                <p class="text-xs text-slate-500">
+                                    Jumlah Subjek Aktif: <strong class="text-slate-800">${resolved.classes.length} Subjek</strong>
+                                </p>
+                                ${resolved.classes.length > 0 ? `
+                                    <div class="flex flex-wrap gap-1.5 pt-1">
+                                        ${resolved.classes.slice(0, 4).map(c => `
+                                            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                                ${escapeHtml(c.kodSubjek)} (${escapeHtml(c.kelas)})
+                                            </span>
+                                        `).join('')}
+                                        ${resolved.classes.length > 4 ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">+${resolved.classes.length - 4} lagi</span>` : ''}
+                                    </div>
+                                ` : `<p class="text-xs text-slate-400 italic">Pelajar belum memilih jadual di jadual.html</p>`}
                             </div>
                         </div>
-                        <div class="p-4 flex-1 space-y-1">
-                            ${resolved.classes.length === 0
-                                ? `<p class="text-xs text-slate-400">Belum ada subjek.</p>`
-                                : resolved.classes.slice(0, 4).map(c => `
-                                    <div class="flex items-center gap-2 text-xs">
-                                        <span class="font-mono font-bold text-slate-700 shrink-0">${escapeHtml(c.kodSubjek)}</span>
-                                        <span class="text-slate-400">•</span>
-                                        <span class="text-slate-600 truncate">${escapeHtml(c.kelas)}</span>
-                                        <span class="text-slate-400">•</span>
-                                        <span class="text-slate-500 shrink-0">${escapeHtml(c.hari)} ${escapeHtml(c.masaMula)}</span>
-                                    </div>
-                                `).join('')}
-                            ${resolved.classes.length > 4 ? `<p class="text-[11px] text-slate-400 pt-1">+${resolved.classes.length - 4} subjek lagi...</p>` : ''}
-                        </div>
-                        <div class="p-3 border-t border-slate-100 flex justify-end">
-                            <button onclick="openJadualModal('${escapeAttr(p.noMatriks)}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-                                <i class="ph ph-calendar-blank text-sm"></i>
-                                Lihat Jadual
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="selectPelajarForInlineGrid('${p.id}')" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="ph ph-grid-four text-base"></i>
+                                <span>Papar Grid</span>
+                            </button>
+                            <button onclick="openJadualModal('${p.id}')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                <i class="ph ph-eye text-base"></i>
+                                <span>Butiran Penuh</span>
                             </button>
                         </div>
                     </div>
                 `;
             }).join('');
+        };
+
+        // --- TAB 4: URUS SUBJEK & KELAS ---
+        function renderSubjekLists() {
+            const asalList = state.subjek.filter(s => s.jenis === 'asal');
+            const lainList = state.subjek.filter(s => s.jenis !== 'asal');
+
+            document.getElementById('count-subjek-asal').textContent = asalList.length;
+            document.getElementById('count-subjek-lain').textContent = lainList.length;
+
+            const renderItem = (s) => `
+                <div class="p-4 hover:bg-slate-50 transition flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(s.kodSubjek)}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded ${s.jenis === 'asal' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                Kelas ${escapeHtml(s.kelas)}
+                            </span>
+                            <h4 class="font-bold text-sm text-slate-900">${escapeHtml(s.namaSubjek)}</h4>
+                            ${s.ditambahOleh ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Input Pelajar: ${escapeHtml(s.ditambahOleh)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 flex items-center gap-3 flex-wrap">
+                            <span><i class="ph ph-calendar-blank mr-1"></i>${escapeHtml(s.hari)}</span>
+                            <span><i class="ph ph-clock mr-1"></i>${escapeHtml(s.masaMula)} - ${escapeHtml(s.masaTamat)}</span>
+                            ${s.bilik ? `<span><i class="ph ph-map-pin mr-1"></i>${escapeHtml(s.bilik)}</span>` : ''}
+                            ${s.pensyarah ? `<span><i class="ph ph-chalkboard-teacher mr-1"></i>${escapeHtml(s.pensyarah)}</span>` : ''}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="editSubjek('${s.id}')" title="Kemaskini" class="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
+                            <i class="ph ph-pencil-simple text-lg"></i>
+                        </button>
+                        <button onclick="confirmDeleteSubjek('${s.id}', '${escapeHtml(s.kodSubjek)} - ${escapeHtml(s.kelas)}')" title="Padam" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <i class="ph ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('list-subjek-asal').innerHTML = asalList.length 
+                ? asalList.map(renderItem).join('') 
+                : `<div class="p-8 text-center text-sm text-slate-400">Tiada subjek dalam Jadual Asal DIT2C. Tambah melalui borang di atas.</div>`;
+
+            document.getElementById('list-subjek-lain').innerHTML = lainList.length 
+                ? lainList.map(renderItem).join('') 
+                : `<div class="p-8 text-center text-sm text-slate-400">Tiada subjek kelas lain direkodkan.</div>`;
         }
 
-        window.openJadualModal = function(matriks) {
-            const pelajar = state.pelajar.find(p => p.noMatriks === matriks || p.id === matriks);
+        window.handleSaveSubjek = async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-subjek');
+            const id = document.getElementById('subjek-id').value;
+
+            const kodVal = document.getElementById('subjek-kod').value.trim().toUpperCase();
+            const namaVal = document.getElementById('subjek-nama').value.trim();
+            const kelasVal = document.getElementById('subjek-kelas').value.trim().toUpperCase();
+            const jenisVal = document.getElementById('subjek-jenis').value;
+
+            const payload = {
+                kodSubjek: kodVal,
+                kod: kodVal,
+                namaSubjek: namaVal,
+                nama: namaVal,
+                kelas: kelasVal,
+                jenis: jenisVal,
+                kategori: jenisVal,
+                hari: document.getElementById('subjek-hari').value,
+                masaMula: document.getElementById('subjek-mula').value,
+                masaTamat: document.getElementById('subjek-tamat').value,
+                bilik: document.getElementById('subjek-bilik').value.trim().toUpperCase(),
+                pensyarah: document.getElementById('subjek-pensyarah').value.trim(),
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i> Menyimpan...`;
+
+                if (id) {
+                    await updateDoc(doc(db, "subjek", id), payload);
+                    showToast("Maklumat subjek berjaya dikemaskini!", "success");
+                } else {
+                    payload.createdAt = serverTimestamp();
+                    await addDoc(collection(db, "subjek"), payload);
+                    showToast("Subjek baharu berjaya ditambah!", "success");
+                }
+                resetSubjekForm();
+            } catch (err) {
+                console.error(err);
+                showToast("Ralat menyimpan subjek: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ph ph-floppy-disk text-lg"></i> <span>Simpan Subjek</span>`;
+            }
+        };
+
+        window.editSubjek = function(id) {
+            const s = state.subjek.find(item => item.id === id);
+            if (!s) return;
+
+            document.getElementById('subjek-id').value = s.id;
+            document.getElementById('subjek-kod').value = s.kodSubjek || '';
+            document.getElementById('subjek-nama').value = s.namaSubjek || '';
+            document.getElementById('subjek-kelas').value = s.kelas || '';
+            document.getElementById('subjek-jenis').value = s.jenis || 'asal';
+            document.getElementById('subjek-hari').value = s.hari || 'Isnin';
+            document.getElementById('subjek-mula').value = s.masaMula || '08:00';
+            document.getElementById('subjek-tamat').value = s.masaTamat || '10:00';
+            document.getElementById('subjek-bilik').value = s.bilik || '';
+            document.getElementById('subjek-pensyarah').value = s.pensyarah || '';
+
+            document.getElementById('subjek-form-title').innerHTML = `<i class="ph-fill ph-pencil-simple text-amber-600 text-xl"></i> Kemaskini Slot Subjek`;
+            document.getElementById('cancel-edit-subjek-btn').classList.remove('hidden');
+            document.getElementById('form-subjek').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.resetSubjekForm = function() {
+            document.getElementById('form-subjek').reset();
+            document.getElementById('subjek-id').value = '';
+            document.getElementById('subjek-kelas').value = 'DIT2C';
+            document.getElementById('subjek-form-title').innerHTML = `<i class="ph-fill ph-plus-circle text-blue-600 text-xl"></i> Tambah Slot Subjek Baharu`;
+            document.getElementById('cancel-edit-subjek-btn').classList.add('hidden');
+        };
+
+        window.confirmDeleteSubjek = function(id, label) {
+            openConfirmModal(
+                "Padam Subjek?",
+                `Adakah anda pasti ingin memadam subjek "${label}" daripada sistem?`,
+                async () => {
+                    try {
+                        await deleteDoc(doc(db, "subjek", id));
+                        showToast("Subjek berjaya dipadam.", "success");
+                    } catch (err) {
+                        showToast("Gagal memadam subjek: " + err.message, "error");
+                    }
+                }
+            );
+        };
+
+        // --- TAB 5: URUS PENGGUNA (PELAJAR) ---
+        window.renderPelajarTable = function() {
+            const search = (document.getElementById('search-urus-pelajar').value || '').toLowerCase();
+            const tbody = document.getElementById('tbody-pelajar');
+
+            const filtered = state.pelajar.filter(p => 
+                (p.nama || '').toLowerCase().includes(search) || 
+                (p.noMatriks || '').toLowerCase().includes(search)
+            );
+
+            document.getElementById('table-pelajar-count').textContent = `Menunjukkan ${filtered.length} daripada ${state.pelajar.length} pelajar`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tiada rekod pelajar ditemui.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((p, idx) => {
+                const resolved = getStudentResolvedSchedule(p);
+                let statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Belum Isi</span>`;
+                if (resolved.status === 'ASAL') {
+                    statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Jadual Asal DIT2C</span>`;
+                } else if (resolved.status === 'CUSTOM') {
+                    statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Jadual Custom</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 text-slate-400 text-xs">${idx + 1}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(p.nama)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs font-bold text-blue-600">${escapeHtml(p.noMatriks)}</td>
+                        <td class="py-3.5 px-4">${statusPill}</td>
+                        <td class="py-3.5 px-4 text-right space-x-1">
+                            <button onclick="openJadualModal('${p.id}')" title="Lihat Jadual" class="p-2 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition">
+                                <i class="ph ph-calendar text-lg"></i>
+                            </button>
+                            <button onclick="editPelajar('${p.id}')" title="Kemaskini Pelajar" class="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
+                                <i class="ph ph-pencil-simple text-lg"></i>
+                            </button>
+                            <button onclick="confirmDeletePelajar('${p.id}', '${escapeHtml(p.nama)}')" title="Padam Pelajar" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                                <i class="ph ph-trash text-lg"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.handleSavePelajar = async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-pelajar');
+            const id = document.getElementById('pelajar-id').value;
+            const nama = document.getElementById('pelajar-nama').value.trim().toUpperCase();
+            const noMatriks = document.getElementById('pelajar-matriks').value.trim().toUpperCase().replace(/\s+/g, '');
+
+            const duplicate = state.pelajar.find(p => p.noMatriks === noMatriks && p.id !== id);
+            if (duplicate) {
+                showToast(`Nombor matriks ${noMatriks} sudah didaftarkan untuk ${duplicate.nama}!`, "error");
+                return;
+            }
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i> Menyimpan...`;
+
+                if (id) {
+                    await updateDoc(doc(db, "pelajar", id), {
+                        nama,
+                        name: nama,
+                        noMatriks,
+                        matricNo: noMatriks,
+                        updatedAt: serverTimestamp()
+                    });
+                    showToast("Maklumat pelajar berjaya dikemaskini!", "success");
+                } else {
+                    await setDoc(doc(db, "pelajar", noMatriks), {
+                        nama,
+                        name: nama,
+                        noMatriks,
+                        matricNo: noMatriks,
+                        kelasAsal: "DIT2C",
+                        createdAt: serverTimestamp()
+                    });
+                    showToast("Pelajar baharu berjaya didaftarkan!", "success");
+                }
+                resetPelajarForm();
+            } catch (err) {
+                console.error(err);
+                showToast("Ralat menyimpan pelajar: " + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ph ph-check-circle text-lg"></i> <span>Simpan Pelajar</span>`;
+            }
+        };
+
+        window.editPelajar = function(id) {
+            const p = state.pelajar.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('pelajar-id').value = p.id;
+            document.getElementById('pelajar-nama').value = p.nama || '';
+            document.getElementById('pelajar-matriks').value = p.noMatriks || '';
+
+            document.getElementById('pelajar-form-title').innerHTML = `<i class="ph-fill ph-pencil-simple text-amber-600 text-xl"></i> Kemaskini Maklumat Pelajar`;
+            document.getElementById('cancel-edit-pelajar-btn').classList.remove('hidden');
+            document.getElementById('form-pelajar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.resetPelajarForm = function() {
+            document.getElementById('form-pelajar').reset();
+            document.getElementById('pelajar-id').value = '';
+            document.getElementById('pelajar-form-title').innerHTML = `<i class="ph-fill ph-user-plus text-blue-600 text-xl"></i> Daftar Pelajar Baharu`;
+            document.getElementById('cancel-edit-pelajar-btn').classList.add('hidden');
+        };
+
+        window.confirmDeletePelajar = function(id, nama) {
+            openConfirmModal(
+                "Padam Rekod Pelajar?",
+                `Adakah anda pasti ingin memadam pelajar "${nama}"?`,
+                async () => {
+                    try {
+                        await deleteDoc(doc(db, "pelajar", id));
+                        showToast("Rekod pelajar berjaya dipadam.", "success");
+                    } catch (err) {
+                        showToast("Gagal memadam pelajar: " + err.message, "error");
+                    }
+                }
+            );
+        };
+
+        // ==========================================
+        // 4. PEMBINA GRID JADUAL (ROW & COLUMN 8PG-5PTG)
+        // ==========================================
+        function buildStudentGridHtml(classes, context = 'modal') {
+            let html = '';
+
+            // Baris Header (Baris 1: Masa + Isnin hingga Jumaat)
+            html += `
+                <div style="grid-column: 1; grid-row: 1;" class="bg-slate-900 text-white flex items-center justify-center border-r border-b border-slate-700 text-[9px] sm:text-xs font-bold uppercase tracking-wider">
+                    <span class="sm:hidden">MASA</span>
+                    <span class="hidden sm:inline">WAKTU</span>
+                </div>
+            `;
+
+            GRID_DAYS.forEach((day, dIdx) => {
+                const col = dIdx + 2;
+                html += `
+                    <div style="grid-column: ${col}; grid-row: 1;" class="bg-slate-900 text-white flex items-center justify-center border-r last:border-r-0 border-b border-slate-700 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+                        <span class="sm:hidden">${GRID_DAY_SHORT[day]}</span>
+                        <span class="hidden sm:inline">${day}</span>
+                    </div>
+                `;
+            });
+
+            // Baris Waktu 08:00 - 17:00 & Petak Latar Belakang
+            GRID_HOURS.forEach((hour, hIdx) => {
+                const row = hIdx + 2;
+                const nextHour = hour + 1;
+                const startStr = `${String(hour).padStart(2, '0')}:00`;
+                const endStr = `${String(nextHour).padStart(2, '0')}:00`;
+
+                html += `
+                    <div style="grid-column: 1; grid-row: ${row};" class="bg-slate-50 border-r border-b border-slate-200 flex flex-col items-center justify-center text-center px-0.5 font-mono font-bold text-slate-600 text-[8px] sm:text-[11px] leading-tight">
+                        <span class="sm:hidden">${hour}:00<br><span class="text-slate-400 font-normal">${nextHour}:00</span></span>
+                        <span class="hidden sm:inline">${startStr} - ${endStr}</span>
+                    </div>
+                `;
+
+                GRID_DAYS.forEach((day, dIdx) => {
+                    const col = dIdx + 2;
+                    html += `
+                        <div style="grid-column: ${col}; grid-row: ${row};" class="border-r border-b border-slate-100 bg-white"></div>
+                    `;
+                });
+            });
+
+            // Blok Subjek Pelajar (Cantuman Berbilang Jam menggunakan grid-row: startRow / span duration)
+            GRID_DAYS.forEach((day, dIdx) => {
+                const col = dIdx + 2;
+                const daySlots = classes
+                    .map((item, globalIdx) => ({ ...item, _globalIdx: globalIdx }))
+                    .filter(s => s.hari === day);
+
+                daySlots.forEach((sub) => {
+                    const startH = Math.max(8, Math.min(16, parseHourValue(sub.masaMula)));
+                    const endH = Math.max(startH + 1, Math.min(17, parseHourValue(sub.masaTamat)));
+                    const duration = endH - startH;
+                    const startRow = (startH - 8) + 2;
+
+                    const concurrent = daySlots.filter(other => {
+                        const oS = Math.max(8, Math.min(16, parseHourValue(other.masaMula)));
+                        const oE = Math.max(oS + 1, Math.min(17, parseHourValue(other.masaTamat)));
+                        return startH < oE && endH > oS;
+                    });
+
+                    const isClashing = concurrent.length > 1;
+                    const clashIndex = concurrent.findIndex(c => c._globalIdx === sub._globalIdx);
+                    const c = isClashing
+                        ? { bg: 'bg-rose-100', border: 'border-rose-500', text: 'text-rose-950', badge: 'bg-rose-600 text-white' }
+                        : getSubjectGridColor(sub.kodSubjek);
+
+                    const widthStyle = isClashing
+                        ? `width: calc(${100 / concurrent.length}% - 4px); margin-left: calc(${(100 / concurrent.length) * clashIndex}% + 2px);`
+                        : `width: calc(100% - 4px); margin-left: 2px;`;
+
+                    const sumberLabel = resolveSumberLabel(sub);
+                    const isAsal = sumberLabel === 'Asal DIT2C';
+                    const clickHandler = context === 'inline'
+                        ? `showInlineSubjectDetail(${sub._globalIdx})`
+                        : `showStudentSubjectDetail(${sub._globalIdx})`;
+
+                    html += `
+                        <button type="button"
+                            onclick="${clickHandler}"
+                            style="grid-column: ${col}; grid-row: ${startRow} / span ${duration}; ${widthStyle} height: calc(100% - 4px); margin-top: 2px; z-index: 10;"
+                            class="rounded-lg sm:rounded-xl border-l-[3px] sm:border-l-4 ${c.bg} ${c.border} ${c.text} p-1 sm:p-2 text-left flex flex-col justify-between shadow-xs hover:brightness-95 active:scale-[0.98] transition overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="w-full min-w-0">
+                                <div class="flex items-center justify-between gap-0.5">
+                                    <span class="font-mono font-extrabold text-[8px] sm:text-[11px] leading-tight truncate">${escapeHtml(sub.kodSubjek)}</span>
+                                    <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold ${c.badge}">${escapeHtml(sub.kelas)}</span>
+                                </div>
+                                <p class="font-semibold text-[8px] sm:text-[11px] leading-tight line-clamp-2 mt-0.5">${escapeHtml(sub.namaSubjek || '')}</p>
+                            </div>
+                            <div class="w-full mt-auto pt-0.5 space-y-0.5">
+                                <div class="flex items-center justify-between gap-0.5 text-[7px] sm:text-[10px] font-bold opacity-85">
+                                    <span class="truncate">${escapeHtml(sub.kelas)}</span>
+                                    <span class="hidden sm:inline truncate">${escapeHtml(sub.bilik || '-')} (${duration}j)</span>
+                                </div>
+                                <div class="hidden sm:block">
+                                    <span class="inline-block px-1.5 py-0.2 rounded text-[8px] font-bold truncate max-w-full ${isAsal ? 'bg-emerald-600/15 text-emerald-900' : 'bg-slate-900/10 text-slate-900'}">
+                                        ${escapeHtml(sumberLabel)}
+                                    </span>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                });
+            });
+
+            return html;
+        }
+
+        function renderSubjectDetailCardHtml(sub, panelId) {
+            const duration = Math.max(1, parseHourValue(sub.masaTamat) - parseHourValue(sub.masaMula));
+            const sumberLabel = resolveSumberLabel(sub);
+            const isAsal = sumberLabel === 'Asal DIT2C';
+
+            return `
+                <div class="bg-blue-50/90 border border-blue-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-mono font-extrabold">${escapeHtml(sub.kodSubjek)}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">KELAS ${escapeHtml(sub.kelas)}</span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isAsal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    ${escapeHtml(sumberLabel)}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 mt-2">${escapeHtml(sub.namaSubjek || '-')}</h4>
+                        </div>
+                        <button type="button" onclick="document.getElementById('${panelId}').classList.add('hidden')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-blue-100/70 transition" title="Tutup Butiran">
+                            <i class="ph ph-x text-base"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-blue-200/70 text-xs">
+                        <div class="bg-white/95 rounded-xl p-2.5 border border-blue-100">
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Hari & Waktu</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">${escapeHtml(sub.hari || '-')}, ${escapeHtml(sub.masaMula || '')} - ${escapeHtml(sub.masaTamat || '')} (${duration} Jam)</span>
+                        </div>
+                        <div class="bg-white/95 rounded-xl p-2.5 border border-blue-100">
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Bilik / Makmal</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">${escapeHtml(sub.bilik || '-')}</span>
+                        </div>
+                        <div class="bg-white/95 rounded-xl p-2.5 border border-blue-100">
+                            <span class="text-[10px] font-bold uppercase text-slate-400 block">Pensyarah & Sumber</span>
+                            <span class="font-bold text-slate-800 mt-0.5 block">${escapeHtml(sub.pensyarah || '-')} • ${escapeHtml(sumberLabel)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.showInlineSubjectDetail = function(idx) {
+            const sub = currentInlineClasses[idx];
+            if (!sub) return;
+            const panel = document.getElementById('inline-subject-detail-panel');
+            panel.classList.remove('hidden');
+            panel.innerHTML = renderSubjectDetailCardHtml(sub, 'inline-subject-detail-panel');
+        };
+
+        window.showStudentSubjectDetail = function(idx) {
+            const sub = currentModalClasses[idx];
+            if (!sub) return;
+            const panel = document.getElementById('modal-subject-detail-panel');
+            panel.classList.remove('hidden');
+            panel.innerHTML = renderSubjectDetailCardHtml(sub, 'modal-subject-detail-panel');
+        };
+
+        window.openJadualModal = function(pelajarId) {
+            const pelajar = state.pelajar.find(p => p.id === pelajarId);
             if (!pelajar) return;
+
             const resolved = getStudentResolvedSchedule(pelajar);
             currentModalClasses = resolved.classes;
 
             document.getElementById('modal-jadual-nama').textContent = pelajar.nama;
-            document.getElementById('modal-jadual-matriks').textContent = pelajar.noMatriks;
+            document.getElementById('modal-jadual-matriks').textContent = `No. Matriks: ${pelajar.noMatriks}`;
+
             const badge = document.getElementById('modal-jadual-badge');
-            const badgeColor = resolved.status === 'ASAL' ? 'bg-emerald-100 text-emerald-700'
-                : resolved.status === 'CUSTOM' ? 'bg-amber-100 text-amber-700'
-                : 'bg-slate-100 text-slate-600';
-            badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor}`;
-            badge.textContent = resolved.label;
+            if (resolved.status === 'ASAL') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+                badge.textContent = "Jadual Asal DIT2C";
+            } else if (resolved.status === 'CUSTOM') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                badge.textContent = "Jadual Custom (Ubah Suai)";
+            } else {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700";
+                badge.textContent = "Belum Tetapkan Jadual";
+            }
 
             const content = document.getElementById('modal-jadual-content');
-            const gridTableHtml = `
-                <div class="w-full overflow-hidden rounded-xl border border-slate-200">
-                    <table class="w-full table-fixed border-collapse select-none">
-                        <thead>
-                            <tr class="bg-slate-900 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-                                <th class="w-[13%] sm:w-[11%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">WAKTU</th>
-                                <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">ISNIN</th>
-                                <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">SELASA</th>
-                                <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">RABU</th>
-                                <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center border-r border-slate-700/80">KHAMIS</th>
-                                <th class="w-[17.4%] sm:w-[17.8%] py-2.5 px-0.5 sm:px-2 text-center">JUMAAT</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-[10px] sm:text-xs">
-                            ${resolved.classes.length === 0
-                                ? `<tr><td colspan="6" class="p-8 text-center text-sm text-slate-400">Tiada subjek dalam jadual pelajar ini.</td></tr>`
-                                : buildStudentGridHtml(resolved.classes)}
-                        </tbody>
-                    </table>
-                </div>
-            `;
 
-            const summaryHtml = resolved.classes.length > 0 ? `
-                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
-                        <h4 class="font-bold text-sm text-slate-900">Senarai Subjek (${resolved.classes.length})</h4>
+            if (resolved.classes.length === 0) {
+                content.innerHTML = `
+                    <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <i class="ph ph-calendar-x text-4xl text-slate-400 mb-2"></i>
+                        <p class="font-semibold text-slate-700">Tiada Jadual Direkodkan</p>
+                        <p class="text-xs text-slate-500 mt-1">Pelajar ini belum memilih "Jadual Asal DIT2C" atau menambah sebarang subjek di halaman pelajar.</p>
                     </div>
-                    <div class="divide-y divide-slate-100">
-                        ${resolved.classes.map(c => `
-                            <div class="p-3 flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(c.kodSubjek)}</span>
-                                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Kelas ${escapeHtml(c.kelas)}</span>
-                                        <span class="text-xs font-medium text-slate-900">${escapeHtml(c.namaSubjek)}</span>
-                                    </div>
-                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.hari)} • ${escapeHtml(c.masaMula)} - ${escapeHtml(c.masaTamat)} • Bilik ${escapeHtml(c.bilik || '-')}</p>
-                                </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <!-- Panel Butiran Subjek (Dipaparkan apabila blok jadual diklik) -->
+                    <div id="modal-subject-detail-panel" class="hidden"></div>
+
+                    <!-- Jadual Mingguan Berbaris & Berlajur (8:00 PG - 5:00 PTG) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="px-3.5 sm:px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-fill ph-grid-four text-blue-600 text-base"></i>
+                                <span class="font-bold text-xs sm:text-sm text-slate-800">Jadual Mingguan (8:00 PG – 5:00 PTG)</span>
                             </div>
-                        `).join('')}
+                            <span class="text-[10px] sm:text-xs text-slate-500">Klik mana-mana blok subjek untuk butiran penuh</span>
+                        </div>
+                        <div class="timetable-css-grid w-full bg-white select-none">
+                            ${buildStudentGridHtml(resolved.classes, 'modal')}
+                        </div>
                     </div>
-                </div>
-            ` : '';
 
-            content.innerHTML = gridTableHtml + summaryHtml;
+                    ${resolved.changes.length > 0 ? `
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2 flex items-center gap-1.5">
+                                <i class="ph-fill ph-info text-base"></i> Ringkasan Ubah Suai Pelajar:
+                            </h4>
+                            <ul class="space-y-1 text-xs text-amber-900">
+                                ${resolved.changes.map(c => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>${escapeHtml(c.text)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+
+                    <!-- Ringkasan Senarai Kelas Yang Diambil -->
+                    <div>
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-800 mb-2.5">Ringkasan Senarai Kelas Yang Diambil (${resolved.classes.length} Slot Subjek):</h4>
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                        <th class="py-2.5 px-3.5">Hari & Masa</th>
+                                        <th class="py-2.5 px-3.5">Subjek</th>
+                                        <th class="py-2.5 px-3.5">Kelas Dimasuki</th>
+                                        <th class="py-2.5 px-3.5">Bilik</th>
+                                        <th class="py-2.5 px-3.5">Sumber</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                    ${resolved.classes.map((c, idx) => {
+                                        const sumberLabel = resolveSumberLabel(c);
+                                        const isAsal = sumberLabel === 'Asal DIT2C';
+                                        const tagStyle = isAsal
+                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                            : "bg-amber-50 text-amber-800 border-amber-200";
+
+                                        return `
+                                            <tr onclick="showStudentSubjectDetail(${idx})" class="hover:bg-blue-50/50 cursor-pointer transition">
+                                                <td class="py-2.5 px-3.5 whitespace-nowrap">
+                                                    <div class="font-semibold text-slate-800">${escapeHtml(c.hari || '-')}</div>
+                                                    <div class="text-[11px] text-slate-500">${escapeHtml(c.masaMula || '')} - ${escapeHtml(c.masaTamat || '')}</div>
+                                                </td>
+                                                <td class="py-2.5 px-3.5">
+                                                    <span class="font-mono text-xs font-bold text-blue-600">${escapeHtml(c.kodSubjek)}</span>
+                                                    <div class="font-medium text-slate-800 text-xs">${escapeHtml(c.namaSubjek || '')}</div>
+                                                </td>
+                                                <td class="py-2.5 px-3.5">
+                                                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white">
+                                                        ${escapeHtml(c.kelas)}
+                                                    </span>
+                                                </td>
+                                                <td class="py-2.5 px-3.5 text-xs font-medium text-slate-600">${escapeHtml(c.bilik || '-')}</td>
+                                                <td class="py-2.5 px-3.5">
+                                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tagStyle}">
+                                                        ${escapeHtml(sumberLabel)}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
 
             const modal = document.getElementById('modal-jadual');
             modal.classList.remove('hidden');
@@ -1384,309 +1945,76 @@
             modal.classList.remove('flex');
         };
 
-        // --- TAB 4: URUS SUBJEK ---
-        window.handleSaveSubjek = async function(event) {
-            event.preventDefault();
-            const id = document.getElementById('subjek-id').value;
-            const kod = document.getElementById('subjek-kod').value.trim().toUpperCase();
-            const nama = document.getElementById('subjek-nama').value.trim();
-            const kelas = document.getElementById('subjek-kelas').value.trim().toUpperCase();
-            const jenis = document.getElementById('subjek-jenis').value;
-            const hari = document.getElementById('subjek-hari').value;
-            const masaMula = document.getElementById('subjek-mula').value;
-            const masaTamat = document.getElementById('subjek-tamat').value;
-            const bilik = document.getElementById('subjek-bilik').value.trim().toUpperCase();
-            const pensyarah = document.getElementById('subjek-pensyarah').value.trim();
-
-            if (!kod || !nama || !kelas) {
-                showToast("Sila lengkapkan maklumat wajib.", "error");
-                return;
-            }
-
-            const payload = {
-                kodSubjek: kod,
-                namaSubjek: nama,
-                kelas: kelas,
-                jenis: jenis,
-                hari: hari,
-                masaMula: masaMula,
-                masaTamat: masaTamat,
-                bilik: bilik,
-                pensyarah: pensyarah,
-                updatedAt: serverTimestamp()
-            };
-
-            try {
-                if (id) {
-                    await updateDoc(doc(db, "subjek", id), payload);
-                    showToast("Subjek berjaya dikemaskini.", "success");
-                } else {
-                    await addDoc(collection(db, "subjek"), { ...payload, createdAt: serverTimestamp() });
-                    showToast("Subjek baharu berjaya ditambah.", "success");
-                }
-                resetSubjekForm();
-            } catch (err) {
-                console.error(err);
-                showToast("Ralat menyimpan subjek: " + err.message, "error");
-            }
-        };
-
-        window.resetSubjekForm = function() {
-            document.getElementById('form-subjek').reset();
-            document.getElementById('subjek-id').value = '';
-            document.getElementById('subjek-kelas').value = 'DIT2C';
-            document.getElementById('subjek-mula').value = '08:00';
-            document.getElementById('subjek-tamat').value = '10:00';
-            document.getElementById('subjek-form-title').innerHTML = `<i class="ph-fill ph-plus-circle text-blue-600 text-xl"></i> Tambah Slot Subjek Baharu`;
-            document.getElementById('cancel-edit-subjek-btn').classList.add('hidden');
-        };
-
-        window.editSubjek = function(id) {
-            const s = state.subjek.find(x => x.id === id);
-            if (!s) return;
-            document.getElementById('subjek-id').value = s.id;
-            document.getElementById('subjek-kod').value = s.kodSubjek;
-            document.getElementById('subjek-nama').value = s.namaSubjek;
-            document.getElementById('subjek-kelas').value = s.kelas;
-            document.getElementById('subjek-jenis').value = s.jenis;
-            document.getElementById('subjek-hari').value = s.hari;
-            document.getElementById('subjek-mula').value = s.masaMula;
-            document.getElementById('subjek-tamat').value = s.masaTamat;
-            document.getElementById('subjek-bilik').value = s.bilik;
-            document.getElementById('subjek-pensyarah').value = s.pensyarah;
-            document.getElementById('subjek-form-title').innerHTML = `<i class="ph-fill ph-pencil-simple text-blue-600 text-xl"></i> Kemaskini Subjek`;
-            document.getElementById('cancel-edit-subjek-btn').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.deleteSubjek = function(id) {
-            openConfirmModal("Padam Subjek?", "Adakah anda pasti ingin memadam subjek ini? Ia akan hilang dari semua jadual pelajar.", async () => {
-                try {
-                    await deleteDoc(doc(db, "subjek", id));
-                    showToast("Subjek berjaya dipadam.", "success");
-                } catch (err) {
-                    showToast("Ralat memadam subjek: " + err.message, "error");
-                }
-            });
-        };
-
-        function renderSubjekLists() {
-            const asalList = state.subjek.filter(s => s.jenis === 'asal');
-            const lainList = state.subjek.filter(s => s.jenis !== 'asal');
-
-            document.getElementById('count-subjek-asal').textContent = asalList.length;
-            document.getElementById('count-subjek-lain').textContent = lainList.length;
-
-            const buildRow = s => `
-                <div class="p-4 hover:bg-slate-50/80 transition">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(s.kodSubjek)}</span>
-                                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Kelas ${escapeHtml(s.kelas)}</span>
-                            </div>
-                            <p class="font-semibold text-sm text-slate-900 mt-1">${escapeHtml(s.namaSubjek)}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                ${escapeHtml(s.hari)} • ${escapeHtml(s.masaMula)} - ${escapeHtml(s.masaTamat)}
-                                ${s.bilik ? ` • Bilik ${escapeHtml(s.bilik)}` : ''}
-                                ${s.pensyarah ? ` • ${escapeHtml(s.pensyarah)}` : ''}
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editSubjek('${escapeAttr(s.id)}')" class="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition" title="Kemaskini">
-                                <i class="ph ph-pencil-simple text-lg"></i>
-                            </button>
-                            <button onclick="deleteSubjek('${escapeAttr(s.id)}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Padam">
-                                <i class="ph ph-trash text-lg"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('list-subjek-asal').innerHTML = asalList.length === 0
-                ? `<div class="p-8 text-center text-sm text-slate-400">Tiada subjek asal direkodkan.</div>`
-                : asalList.map(buildRow).join('');
-
-            document.getElementById('list-subjek-lain').innerHTML = lainList.length === 0
-                ? `<div class="p-8 text-center text-sm text-slate-400">Tiada subjek kelas lain direkodkan.</div>`
-                : lainList.map(buildRow).join('');
-        }
-
-        // --- TAB 5: URUS PELAJAR ---
-        window.handleSavePelajar = async function(event) {
-            event.preventDefault();
-            const id = document.getElementById('pelajar-id').value;
-            const nama = document.getElementById('pelajar-nama').value.trim().toUpperCase();
-            const matriks = document.getElementById('pelajar-matriks').value.trim().toUpperCase();
-
-            if (!nama || !matriks) {
-                showToast("Sila lengkapkan nama dan no. matriks.", "error");
-                return;
-            }
-
-            const payload = {
-                nama: nama,
-                noMatriks: matriks,
-                matriks: matriks,
-                updatedAt: serverTimestamp()
-            };
-
-            try {
-                if (id && id !== matriks) {
-                    await updateDoc(doc(db, "pelajar", id), payload);
-                    showToast("Rekod pelajar dikemaskini.", "success");
-                } else {
-                    await setDoc(doc(db, "pelajar", matriks), { ...payload, createdAt: serverTimestamp() }, { merge: true });
-                    showToast("Pelajar baharu didaftarkan.", "success");
-                }
-                resetPelajarForm();
-            } catch (err) {
-                console.error(err);
-                showToast("Ralat menyimpan pelajar: " + err.message, "error");
-            }
-        };
-
-        window.resetPelajarForm = function() {
-            document.getElementById('form-pelajar').reset();
-            document.getElementById('pelajar-id').value = '';
-            document.getElementById('pelajar-form-title').innerHTML = `<i class="ph-fill ph-user-plus text-blue-600 text-xl"></i> Daftar Pelajar Baharu`;
-            document.getElementById('cancel-edit-pelajar-btn').classList.add('hidden');
-        };
-
-        window.editPelajar = function(id) {
-            const p = state.pelajar.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById('pelajar-id').value = p.id;
-            document.getElementById('pelajar-nama').value = p.nama;
-            document.getElementById('pelajar-matriks').value = p.noMatriks;
-            document.getElementById('pelajar-form-title').innerHTML = `<i class="ph-fill ph-pencil-simple text-blue-600 text-xl"></i> Kemaskini Pelajar`;
-            document.getElementById('cancel-edit-pelajar-btn').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.deletePelajar = function(id) {
-            openConfirmModal("Padam Pelajar?", "Semua rekod jadual pelajar ini juga akan dipadam. Tindakan ini tidak boleh dikembalikan.", async () => {
-                try {
-                    await deleteDoc(doc(db, "pelajar", id));
-                    try { await deleteDoc(doc(db, "jadual_pelajar", id)); } catch (e) {}
-                    showToast("Pelajar berjaya dipadam.", "success");
-                } catch (err) {
-                    showToast("Ralat memadam pelajar: " + err.message, "error");
-                }
-            });
-        };
-
-        function renderPelajarTable() {
-            const tbody = document.getElementById('tbody-pelajar');
-            if (!tbody) return;
-            const query = (document.getElementById('search-urus-pelajar').value || '').toLowerCase().trim();
-
-            const filtered = state.pelajar.filter(p => {
-                if (!query) return true;
-                return p.nama.toLowerCase().includes(query) || p.noMatriks.toLowerCase().includes(query);
-            });
-
-            document.getElementById('table-pelajar-count').textContent = `Menunjukkan ${filtered.length} pelajar`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tiada pelajar sepadan.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map((p, idx) => {
-                const resolved = getStudentResolvedSchedule(p);
-                const badgeColor = resolved.status === 'ASAL' ? 'bg-emerald-100 text-emerald-700'
-                    : resolved.status === 'CUSTOM' ? 'bg-amber-100 text-amber-700'
-                    : 'bg-slate-100 text-slate-600';
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-4 text-slate-500">${idx + 1}</td>
-                        <td class="py-3 px-4 font-medium text-slate-900">${escapeHtml(p.nama)}</td>
-                        <td class="py-3 px-4 font-mono text-slate-700">${escapeHtml(p.noMatriks)}</td>
-                        <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHtml(resolved.label)}</span>
-                        </td>
-                        <td class="py-3 px-4 text-right">
-                            <div class="flex items-center justify-end gap-1">
-                                <button onclick="editPelajar('${escapeAttr(p.id)}')" class="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition" title="Kemaskini">
-                                    <i class="ph ph-pencil-simple text-lg"></i>
-                                </button>
-                                <button onclick="deletePelajar('${escapeAttr(p.id)}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Padam">
-                                    <i class="ph ph-trash text-lg"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
         // ==========================================
-        // 5. UTILITI
+        // 5. NAVIGATION, CONFIRM MODAL & TOASTS
         // ==========================================
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.className = "nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/70";
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md shadow-blue-600/20";
+            }
+
+            closeMobileSidebar();
+        };
+
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        function openMobileSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
         let confirmCallback = null;
-
-        function openConfirmModal(title, message, callback) {
+        function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-message').textContent = message;
-            confirmCallback = callback;
-            document.getElementById('btn-confirm-yes').onclick = async () => {
-                if (confirmCallback) await confirmCallback();
-                closeConfirmModal();
-            };
+            confirmCallback = onConfirm;
             const modal = document.getElementById('modal-confirm');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-
         window.closeConfirmModal = function() {
             const modal = document.getElementById('modal-confirm');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             confirmCallback = null;
         };
-
-        window.switchTab = function(tab) {
-            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
-                el.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/70');
-            });
-
-            const section = document.getElementById(`section-${tab}`);
-            const navBtn = document.getElementById(`nav-${tab}`);
-            if (section) section.classList.remove('hidden');
-            if (navBtn) {
-                navBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800/70');
-                navBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/20');
-            }
-
-            if (window.innerWidth < 1024) {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-                document.getElementById('sidebar-backdrop').classList.add('hidden');
-            }
-        };
+        document.getElementById('btn-confirm-yes').addEventListener('click', async () => {
+            if (confirmCallback) await confirmCallback();
+            closeConfirmModal();
+        });
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            let style = 'bg-slate-900 text-white';
-            let icon = 'ph-check-circle';
-            if (type === 'error') {
-                style = 'bg-rose-50 border border-rose-200 text-rose-900';
-                icon = 'ph-x-circle';
-            } else if (type === 'info') {
-                style = 'bg-blue-50 border border-blue-200 text-blue-900';
-                icon = 'ph-info';
-            }
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all ${style}`;
-            toast.innerHTML = `<i class="ph-fill ${icon} text-lg shrink-0"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+            const isError = type === 'error';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all transform translate-y-0 ${
+                isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-slate-900 border-slate-800 text-white'
+            }`;
+            toast.innerHTML = `
+                <i class="ph-fill ${isError ? 'ph-warning-circle text-rose-600' : 'ph-check-circle text-emerald-400'} text-xl shrink-0"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
             container.appendChild(toast);
+
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-x-4');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3500);
         }
 
         function escapeHtml(str) {
@@ -1699,24 +2027,7 @@
                 .replace(/'/g, "&#039;");
         }
 
-        function escapeAttr(str) {
-            return String(str).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
-        }
-
-        // Sidebar mobile
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            document.getElementById('sidebar').classList.remove('-translate-x-full');
-            document.getElementById('sidebar-backdrop').classList.remove('hidden');
-        });
-        document.getElementById('close-sidebar-btn').addEventListener('click', () => {
-            document.getElementById('sidebar').classList.add('-translate-x-full');
-            document.getElementById('sidebar-backdrop').classList.add('hidden');
-        });
-        document.getElementById('sidebar-backdrop').addEventListener('click', () => {
-            document.getElementById('sidebar').classList.add('-translate-x-full');
-            document.getElementById('sidebar-backdrop').classList.add('hidden');
-        });
-
+        // Mulakan sambungan Firestore apabila halaman siap dimuatkan
         window.addEventListener('DOMContentLoaded', initRealtimeListeners);
     </script>
 </body>
